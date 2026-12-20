@@ -21,6 +21,18 @@ interface FleetMapCanvasProps {
 
 const INDIA_CENTER: L.LatLngExpression = [20.4, 76.2]
 
+function isValidLatLng(coords: [number, number] | null | undefined): coords is [number, number] {
+  return Boolean(
+    coords &&
+      Number.isFinite(coords[0]) &&
+      Number.isFinite(coords[1]) &&
+      coords[0] >= -90 &&
+      coords[0] <= 90 &&
+      coords[1] >= -180 &&
+      coords[1] <= 180
+  )
+}
+
 /**
  * Reusable Leaflet + OpenStreetMap canvas engineered for smooth simulated fleet updates.
  * Markers and polylines are updated in place without rebuilding the map instance.
@@ -96,7 +108,7 @@ export function FleetMapCanvas({
     const activeIds = new Set<string>()
 
     for (const vehicle of vehicles) {
-      if (!vehicle.currentPosition) continue
+      if (!isValidLatLng(vehicle.currentPosition)) continue
       activeIds.add(vehicle.id)
       const isSelected = vehicle.id === selectedVehicleId
       const icon = createVehicleDivIcon({
@@ -152,13 +164,14 @@ export function FleetMapCanvas({
     endpointGroup.clearLayers()
 
     for (const vehicle of vehicles) {
-      if (vehicle.routeWaypoints.length < 2) continue
+      const validWaypoints = vehicle.routeWaypoints.filter(isValidLatLng)
+      if (validWaypoints.length < 2) continue
       const isSelected = vehicle.id === selectedVehicleId
       const meta = VEHICLE_TRACK_META[vehicle.status]
 
       // Background subtle corridor lines for non-selected vehicles
       if (!isSelected) {
-        L.polyline(vehicle.routeWaypoints, {
+        L.polyline(validWaypoints, {
           color: vehicle.status === 'delayed' ? '#b13c3c' : '#64748b',
           weight: compact ? 1.5 : 1.75,
           opacity: compact ? 0.28 : 0.22,
@@ -168,15 +181,17 @@ export function FleetMapCanvas({
       }
 
       // Detailed completed vs remaining route segments for selected vehicle
-      if (vehicle.completedPath.length >= 2) {
-        L.polyline(vehicle.completedPath, {
+      const validCompleted = vehicle.completedPath.filter(isValidLatLng)
+      const validRemaining = vehicle.remainingPath.filter(isValidLatLng)
+      if (validCompleted.length >= 2) {
+        L.polyline(validCompleted, {
           color: meta.completedColor,
           weight: 4,
           opacity: 0.92,
         }).addTo(routeGroup)
       }
-      if (vehicle.remainingPath.length >= 2) {
-        L.polyline(vehicle.remainingPath, {
+      if (validRemaining.length >= 2) {
+        L.polyline(validRemaining, {
           color: meta.routeColor,
           weight: 3,
           opacity: 0.85,
@@ -185,8 +200,8 @@ export function FleetMapCanvas({
       }
 
       // Origin & Destination markers
-      const originCoords = vehicle.routeWaypoints[0]
-      const destCoords = vehicle.routeWaypoints[vehicle.routeWaypoints.length - 1]
+      const originCoords = validWaypoints[0]
+      const destCoords = validWaypoints[validWaypoints.length - 1]
 
       const originMarker = L.marker(originCoords, {
         icon: createEndpointDivIcon('origin'),
@@ -218,13 +233,14 @@ export function FleetMapCanvas({
     if (fitMode === 'selected' && selectedVehicleId) {
       const target = vehicles.find((v) => v.id === selectedVehicleId)
       if (!target) return
-      if (target.routeWaypoints.length >= 2) {
-        map.fitBounds(L.latLngBounds(target.routeWaypoints), {
+      const validWaypoints = target.routeWaypoints.filter(isValidLatLng)
+      if (validWaypoints.length >= 2) {
+        map.fitBounds(L.latLngBounds(validWaypoints), {
           padding: [56, 56],
           maxZoom: 8,
           animate: true,
         })
-      } else if (target.currentPosition) {
+      } else if (isValidLatLng(target.currentPosition)) {
         map.setView(target.currentPosition, 10, { animate: true })
       }
       return
@@ -232,7 +248,7 @@ export function FleetMapCanvas({
 
     const points: L.LatLngExpression[] = []
     for (const v of vehicles) {
-      if (v.currentPosition) points.push(v.currentPosition)
+      if (isValidLatLng(v.currentPosition)) points.push(v.currentPosition)
     }
     if (points.length > 0) {
       map.fitBounds(L.latLngBounds(points), {

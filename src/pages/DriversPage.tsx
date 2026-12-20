@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { MapPin, Users } from 'lucide-react'
 import { Panel, PanelHeader, PanelTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -12,9 +12,15 @@ import type { DriverStatus } from '@/types/logistics'
 type DriverFilter = 'all' | DriverStatus
 
 export function DriversPage() {
+  const [searchParams] = useSearchParams()
   const { drivers, vehicles, referenceDate } = useApp()
   const [filter, setFilter] = React.useState<DriverFilter>('all')
-  const [search, setSearch] = React.useState('')
+  const [search, setSearch] = React.useState(() => searchParams.get('search') ?? '')
+
+  React.useEffect(() => {
+    const param = searchParams.get('search')
+    if (param !== null) setSearch(param)
+  }, [searchParams])
 
   const vehicleMap = React.useMemo(
     () => new Map(vehicles.map((v) => [v.id, v])),

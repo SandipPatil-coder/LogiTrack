@@ -47,6 +47,7 @@ interface RecentShipmentsTableProps {
   statusFilter: ShipmentFilterKey
   onStatusFilterChange: (next: ShipmentFilterKey) => void
   onSelectShipment: (shipment: Shipment) => void
+  initialSearch?: string
 }
 
 export function RecentShipmentsTable({
@@ -54,6 +55,7 @@ export function RecentShipmentsTable({
   statusFilter,
   onStatusFilterChange,
   onSelectShipment,
+  initialSearch = '',
 }: RecentShipmentsTableProps) {
   const {
     vehicles,
@@ -64,7 +66,11 @@ export function RecentShipmentsTable({
   } = useApp()
   const { toast } = useToast()
 
-  const [tableSearch, setTableSearch] = React.useState('')
+  const [tableSearch, setTableSearch] = React.useState(initialSearch)
+
+  React.useEffect(() => {
+    if (initialSearch) setTableSearch(initialSearch)
+  }, [initialSearch])
   const [sortField, setSortField] = React.useState<SortField>('expectedDelivery')
   const [sortDir, setSortDir] = React.useState<SortDir>('desc')
   const [page, setPage] = React.useState(1)

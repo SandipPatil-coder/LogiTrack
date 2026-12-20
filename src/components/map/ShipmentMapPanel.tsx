@@ -32,9 +32,9 @@ export function ShipmentMapPanel({
   const badge = SHIPMENT_SIM_BADGE[shipment.status]
 
   return (
-    <aside
+    <div
       aria-label={`Shipment details for ${shipment.shipmentId}`}
-      className="flex h-full w-full flex-col border-l border-line bg-surface lg:w-[348px] shrink-0"
+      className="flex h-full w-full flex-col bg-surface"
     >
       <div className="flex items-start justify-between gap-2 border-b border-line px-4 py-3.5">
         <div className="min-w-0">
@@ -126,12 +126,12 @@ export function ShipmentMapPanel({
 
       <div className="flex items-center gap-2 border-t border-line bg-canvas/60 px-4 py-3">
         <Button asChild size="sm" className="w-full">
-          <Link to="/shipments">
+          <Link to={`/shipments?search=${encodeURIComponent(shipment.shipmentId)}`}>
             Open Shipments Register
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </Button>
       </div>
-    </aside>
+    </div>
   )
 }

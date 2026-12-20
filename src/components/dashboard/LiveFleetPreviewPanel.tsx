@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Map as MapIcon, Radio } from 'lucide-react'
 import { Panel, PanelHeader, PanelTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -7,6 +7,7 @@ import { FleetMapCanvas } from '@/components/map/FleetMapCanvas'
 import { useSimulation } from '@/simulation/simulation-context'
 
 export function LiveFleetPreviewPanel() {
+  const navigate = useNavigate()
   const { vehicles, summary, runState, speed } = useSimulation()
   const activeCount = summary.inTransit + summary.atPickup + summary.atDelivery
 
@@ -66,7 +67,13 @@ export function LiveFleetPreviewPanel() {
 
       {/* Interactive preview map canvas */}
       <div className="relative h-[280px] w-full flex-1 min-h-[260px]">
-        <FleetMapCanvas vehicles={vehicles} compact />
+        <FleetMapCanvas
+          vehicles={vehicles}
+          compact
+          onSelectVehicle={(vehicleId) =>
+            navigate(`/live-map?vehicle=${encodeURIComponent(vehicleId)}`)
+          }
+        />
         <Link
           to="/live-map"
           aria-label="Expand full Live Operations Map"

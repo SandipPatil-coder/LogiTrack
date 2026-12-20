@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Map as MapIcon, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -12,11 +12,13 @@ import type { ShipmentFilterKey } from '@/components/dashboard/ShipmentMetricsSt
 import type { Shipment } from '@/types/logistics'
 
 export function ShipmentsPage() {
+  const [searchParams] = useSearchParams()
   const { shipments } = useApp()
   const { toast } = useToast()
   const [statusFilter, setStatusFilter] = React.useState<ShipmentFilterKey>('all')
   const [createOpen, setCreateOpen] = React.useState(false)
   const [selectedId, setSelectedId] = React.useState<string | null>(null)
+  const searchQuery = searchParams.get('search') ?? ''
 
   const selectedShipment: Shipment | null = React.useMemo(
     () => shipments.find((s) => s.id === selectedId) ?? null,
@@ -57,6 +59,7 @@ export function ShipmentsPage() {
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
         onSelectShipment={(s) => setSelectedId(s.id)}
+        initialSearch={searchQuery}
       />
 
       <CreateShipmentDialog
