@@ -63,7 +63,7 @@ export function FleetOverviewPanel({ fleet }: FleetOverviewPanelProps) {
             >
               {assignedPct > 0 && (
                 <div
-                  className="bg-[#263449] transition-all duration-300"
+                  className="bg-brand transition-all duration-300"
                   style={{ width: `${assignedPct}%` }}
                 />
               )}
@@ -93,7 +93,7 @@ export function FleetOverviewPanel({ fleet }: FleetOverviewPanelProps) {
               </div>
               <div className="px-2 py-2">
                 <dt className="flex items-center justify-center gap-1 text-[11px] text-ink-secondary">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#263449]" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
                   Assigned
                 </dt>
                 <dd className="mt-0.5 text-sm font-semibold text-ink tabular-nums">

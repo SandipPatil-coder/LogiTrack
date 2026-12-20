@@ -3,6 +3,8 @@ import { Badge } from '@/components/ui/badge'
 import { HoldToConfirm, TapPillGlide, ToggleSquash, useToast } from '@/components/motion'
 import { ROLE_LABELS } from '@/config/navigation'
 import { useApp } from '@/context/app-context'
+import { useSimulation } from '@/simulation/simulation-context'
+import { isSupabaseConfigured } from '@/lib/supabase'
 import type { UserRole } from '@/types/logistics'
 
 const ROLE_OPTIONS: Array<{ value: UserRole; label: string }> = [
@@ -24,51 +26,46 @@ export function SettingsPage() {
     setSidebarCollapsed,
     resetSampleData,
   } = useApp()
+  const { resetSimulation } = useSimulation()
   const { toast } = useToast()
-
-  const handleReset = () => {
-    resetSampleData()
-    toast({
-      variant: 'success',
-      title: 'Sample data restored',
-      description: 'Preview shipments, vehicles, drivers, and logs returned to default state.',
-    })
-  }
 
   return (
     <div className="space-y-5">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-semibold tracking-[-0.02em] text-ink">
+          <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-ink">
             Settings
           </h1>
-          <Badge variant="neutral">Local preview preferences</Badge>
+          <Badge variant={isSupabaseConfigured ? 'success' : 'neutral'}>
+            {isSupabaseConfigured ? 'Supabase configured' : 'Local preview configuration'}
+          </Badge>
         </div>
-        <p className="mt-1 text-[13px] text-ink-secondary">
-          Configure display density, sidebar behavior, and role visibility for this session.
+        <p className="mt-0.5 text-[13px] text-ink-secondary">
+          Manage appearance, navigation density, demo simulation, and system integration settings.
         </p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
+        {/* Appearance */}
         <Panel>
           <PanelHeader>
             <div>
-              <PanelTitle>Interface Preferences</PanelTitle>
+              <PanelTitle>Appearance</PanelTitle>
               <PanelDescription>
-                Changes apply immediately across the workspace.
+                Both themes use dedicated high-contrast surface and navigation tokens.
               </PanelDescription>
             </div>
           </PanelHeader>
           <PanelContent className="divide-y divide-line-subtle p-0">
             <div className="flex items-center justify-between gap-4 px-4 py-3.5">
               <div>
-                <div className="text-[13px] font-medium text-ink">Dark mode</div>
+                <div className="text-[13px] font-medium text-ink">Dark theme (Control Tower)</div>
                 <div className="text-xs text-ink-secondary">
-                  Low-glare graphite interface tuned for night-shift dispatch operations.
+                  Graphite dark workspace tuned for night-shift monitoring and low glare.
                 </div>
               </div>
               <ToggleSquash
-                label="Dark mode"
+                label="Dark theme"
                 checked={theme === 'dark'}
                 onCheckedChange={() => toggleTheme()}
               />
@@ -78,7 +75,7 @@ export function SettingsPage() {
               <div>
                 <div className="text-[13px] font-medium text-ink">Compact table rows</div>
                 <div className="text-xs text-ink-secondary">
-                  Reduces vertical padding in operational data tables for higher density.
+                  Increases operational row density across shipments, vehicles, and drivers.
                 </div>
               </div>
               <ToggleSquash
@@ -87,33 +84,58 @@ export function SettingsPage() {
                 onCheckedChange={setCompactDensity}
               />
             </div>
+          </PanelContent>
+        </Panel>
 
+        {/* Navigation Preferences */}
+        <Panel>
+          <PanelHeader>
+            <div>
+              <PanelTitle>Navigation Preferences</PanelTitle>
+              <PanelDescription>
+                Adjust desktop sidebar width and workspace controls.
+              </PanelDescription>
+            </div>
+          </PanelHeader>
+          <PanelContent className="divide-y divide-line-subtle p-0">
             <div className="flex items-center justify-between gap-4 px-4 py-3.5">
               <div>
-                <div className="text-[13px] font-medium text-ink">Collapsed sidebar rail</div>
+                <div className="text-[13px] font-medium text-ink">Collapsed icon rail</div>
                 <div className="text-xs text-ink-secondary">
-                  Keep desktop navigation compact as an icon rail with hover tooltips.
+                  Maximize map and table width with hover-label tooltips on desktop.
                 </div>
               </div>
               <ToggleSquash
-                label="Collapsed sidebar rail"
+                label="Collapsed icon rail"
                 checked={sidebarCollapsed}
                 onCheckedChange={setSidebarCollapsed}
               />
             </div>
+            <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+              <div>
+                <div className="text-[13px] font-medium text-ink">Global search shortcut</div>
+                <div className="text-xs text-ink-secondary">
+                  Jump straight into the header search bar from anywhere.
+                </div>
+              </div>
+              <kbd className="rounded-sm border border-line bg-surface-subtle px-2 py-1 font-mono text-[11px] font-medium text-ink">
+                Ctrl + K
+              </kbd>
+            </div>
           </PanelContent>
         </Panel>
 
+        {/* Role preview (clearly labeled as preview-only, not real auth) */}
         <Panel>
           <PanelHeader>
             <div>
               <PanelTitle>Role Visibility Preview</PanelTitle>
               <PanelDescription>
-                Inspect how sidebar navigation adapts per role before authentication is connected.
+                UI-only preview until Supabase Auth &amp; backend JWT verification are connected.
               </PanelDescription>
             </div>
           </PanelHeader>
-          <PanelContent className="space-y-4">
+          <PanelContent className="space-y-3">
             <TapPillGlide
               ariaLabel="Preview user role"
               layoutId="settings-role-pill"
@@ -124,29 +146,70 @@ export function SettingsPage() {
               className="flex flex-wrap"
             />
             <p className="text-xs leading-5 text-ink-secondary">
-              Currently previewing navigation as <strong className="text-ink">{ROLE_LABELS[role]}</strong>. Server-side role enforcement will be implemented alongside backend authentication.
+              Previewing sidebar visibility as <strong className="text-ink">{ROLE_LABELS[role]}</strong>. This switcher does <strong className="text-ink">not</strong> grant real permissions — real security will be enforced by Express JWKS verification and Supabase RLS.
             </p>
           </PanelContent>
         </Panel>
 
+        {/* System Status & Policies */}
+        <Panel>
+          <PanelHeader>
+            <div>
+              <PanelTitle>System Configuration</PanelTitle>
+              <PanelDescription>
+                Active integration state and configurable company policies.
+              </PanelDescription>
+            </div>
+          </PanelHeader>
+          <PanelContent className="space-y-2.5 text-[12.5px]">
+            <div className="flex items-center justify-between">
+              <span className="text-ink-secondary">Supabase Frontend Client</span>
+              <Badge variant={isSupabaseConfigured ? 'success' : 'warning'}>
+                {isSupabaseConfigured ? 'Configured' : 'Keys pending (.env.local)'}
+              </Badge>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-ink-secondary">GPS Tracking Source</span>
+              <Badge variant="warning">Simulated Demo Feed</Badge>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-ink-secondary">Expired Document Policy</span>
+              <Badge variant="info">Warn Only (TBD)</Badge>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-ink-secondary">Shipments ↔ Trips Model</span>
+              <Badge variant="neutral">Many-to-Many Ready</Badge>
+            </div>
+          </PanelContent>
+        </Panel>
+
+        {/* Reset Demo State */}
         <Panel className="lg:col-span-2">
           <PanelHeader>
             <div>
-              <PanelTitle>Preview Session Data</PanelTitle>
+              <PanelTitle>Demonstration Data Reset</PanelTitle>
               <PanelDescription>
-                Hold-to-confirm protects against accidental resets of your in-session preview changes.
+                Hold-to-confirm prevents accidental resets of preview records and simulated vehicle positions.
               </PanelDescription>
             </div>
           </PanelHeader>
           <PanelContent className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-[13px] text-ink-secondary">
-              Restore all shipments, vehicles, drivers, and activity logs to the original sample dataset.
+              Restore both operational preview records and simulated fleet route positions to their initial state.
             </div>
             <HoldToConfirm
-              label="Reset sample data"
+              label="Reset preview & simulation"
               holdingLabel="Keep holding to reset…"
-              completedLabel="Sample data restored"
-              onConfirm={handleReset}
+              completedLabel="Reset complete"
+              onConfirm={() => {
+                resetSampleData()
+                resetSimulation()
+                toast({
+                  variant: 'success',
+                  title: 'Preview & simulation reset',
+                  description: 'All sample records and moving demo vehicles returned to start positions.',
+                })
+              }}
             />
           </PanelContent>
         </Panel>

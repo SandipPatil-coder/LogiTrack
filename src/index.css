@@ -3,110 +3,145 @@
 @tailwind utilities;
 
 @layer base {
+  /*
+   * RGB space-separated channel variables so Tailwind v3 opacity modifiers
+   * (e.g. bg-surface/95, text-sidebar-text/80, border-line/60) compile cleanly
+   * in BOTH light and dark themes with zero invisible-text regressions.
+   */
   :root {
-    /* Core enterprise surfaces */
-    --bg-canvas: #f6f7f8;
-    --bg-surface: #ffffff;
-    --bg-surface-subtle: #f1f3f5;
+    color-scheme: light;
 
-    /* Graphite navigation rail */
-    --bg-sidebar: #111827;
-    --bg-sidebar-hover: #1c2738;
-    --bg-sidebar-active: #263449;
-    --border-sidebar: #1f2937;
-    --text-sidebar: #e5e9f0;
-    --text-sidebar-muted: #8a97ab;
+    /* Warm neutral stone light theme — high contrast & calm operational feel */
+    --bg-canvas: 244 244 241;          /* #F4F4F1 */
+    --bg-surface: 255 255 255;         /* #FFFFFF */
+    --bg-surface-subtle: 238 238 234;  /* #EEEEEA */
+    --bg-surface-elevated: 255 255 255;
+    --bg-header: 250 250 248;          /* #FAFAF8 */
+
+    /* Distinct light architectural sidebar (crisp dark labels — never invisible) */
+    --bg-sidebar: 237 238 235;         /* #EDEEEB */
+    --bg-sidebar-hover: 227 229 224;   /* #E3E5E0 */
+    --bg-sidebar-active: 255 255 255;  /* #FFFFFF */
+    --border-sidebar: 214 217 211;     /* #D6D9D3 */
+    --text-sidebar: 24 30 39;          /* #181E27 */
+    --text-sidebar-active: 20 34 26;   /* #14221A */
+    --text-sidebar-muted: 85 96 110;   /* #55606E */
+    --bg-sidebar-badge: 222 225 219;   /* #DEE1DB */
 
     /* Typography */
-    --text-primary: #18212f;
-    --text-secondary: #64748b;
-    --text-tertiary: #8c98a9;
+    --text-primary: 23 28 34;          /* #171C22 */
+    --text-secondary: 82 93 107;       /* #525D6B */
+    --text-tertiary: 112 122 135;      /* #707A87 */
 
-    /* Borders & structure */
-    --border-default: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --border-subtle: #eef1f4;
+    /* Structural borders */
+    --border-default: 218 221 217;     /* #DADDD9 */
+    --border-strong: 189 194 188;      /* #BDC2BC */
+    --border-subtle: 232 234 230;      /* #E8EAE6 */
 
-    /* Primary action (restrained graphite slate, avoiding bright blue) */
-    --brand-primary: #18212f;
-    --brand-primary-hover: #263449;
-    --brand-foreground: #ffffff;
+    /* Distinctive industrial forest-slate accent (not generic bright blue) */
+    --brand-primary: 31 58 46;         /* #1F3A2E */
+    --brand-primary-hover: 42 78 62;   /* #2A4E3E */
+    --brand-foreground: 255 255 255;   /* #FFFFFF */
+    --accent-rail: 45 90 67;           /* #2D5A43 */
+
+    /* Inputs */
+    --bg-input: 255 255 255;
+    --bg-input-placeholder: 122 132 145;
 
     /* Semantic status tokens */
-    --status-success: #3f7657;
-    --status-success-bg: #eff6f1;
-    --status-success-border: #c6ded0;
+    --status-success: 37 104 68;       /* #256844 */
+    --status-success-bg: 234 244 238;  /* #EAF4EE */
+    --status-success-border: 184 218 198;
 
-    --status-warning: #a66b19;
-    --status-warning-bg: #fbf4e8;
-    --status-warning-border: #ebd4ae;
+    --status-warning: 146 89 14;       /* #92590E */
+    --status-warning-bg: 252 243 227;  /* #FCF3E3 */
+    --status-warning-border: 230 202 152;
 
-    --status-danger: #a74747;
-    --status-danger-bg: #faefef;
-    --status-danger-border: #e6c3c3;
+    --status-danger: 158 49 49;        /* #9E3131 */
+    --status-danger-bg: 251 236 236;   /* #FBECEC */
+    --status-danger-border: 229 183 183;
 
-    --status-info: #3d566e;
-    --status-info-bg: #eff3f6;
-    --status-info-border: #c8d5e0;
+    --status-info: 54 78 97;           /* #364E61 */
+    --status-info-bg: 236 241 245;     /* #ECF1F5 */
+    --status-info-border: 194 209 221;
 
-    --status-neutral: #526072;
-    --status-neutral-bg: #f1f4f7;
-    --status-neutral-border: #d8e0e8;
+    --status-neutral: 79 90 103;       /* #4F5A67 */
+    --status-neutral-bg: 238 240 242;  /* #EEF0F2 */
+    --status-neutral-border: 209 214 220;
+
+    --scrollbar-thumb: 194 198 193;
+    --scrollbar-sidebar-thumb: 186 190 183;
+    --focus-ring: 45 90 67;
   }
 
   .dark {
-    /* Refined night-shift graphite surfaces (high legibility, low glare) */
-    --bg-canvas: #0c111a;
-    --bg-surface: #121a27;
-    --bg-surface-subtle: #192334;
+    color-scheme: dark;
 
-    /* Sidebar steps slightly deeper than main surface */
-    --bg-sidebar: #090d14;
-    --bg-sidebar-hover: #141c2a;
-    --bg-sidebar-active: #1f2d42;
-    --border-sidebar: #182231;
-    --text-sidebar: #dce2ec;
-    --text-sidebar-muted: #7c8aa1;
+    /* Graphite control-tower dark theme — crisp hierarchy & low glare */
+    --bg-canvas: 14 18 23;             /* #0E1217 */
+    --bg-surface: 21 27 34;            /* #151B22 */
+    --bg-surface-subtle: 28 35 44;     /* #1C232C */
+    --bg-surface-elevated: 26 33 42;   /* #1A212A */
+    --bg-header: 17 22 28;             /* #11161C */
+
+    /* Deeper rail contrasts cleanly against workspace */
+    --bg-sidebar: 10 13 17;            /* #0A0D11 */
+    --bg-sidebar-hover: 21 27 34;      /* #151B22 */
+    --bg-sidebar-active: 29 39 48;     /* #1D2730 */
+    --border-sidebar: 30 37 46;        /* #1E252E */
+    --text-sidebar: 222 228 235;       /* #DEE4EB */
+    --text-sidebar-active: 245 248 250;
+    --text-sidebar-muted: 130 144 160; /* #8290A0 */
+    --bg-sidebar-badge: 30 39 49;      /* #1E2731 */
 
     /* Typography */
-    --text-primary: #e6ebf2;
-    --text-secondary: #98a6bc;
-    --text-tertiary: #6e7e96;
+    --text-primary: 232 236 241;       /* #E8ECF1 */
+    --text-secondary: 152 165 180;     /* #98A5B4 */
+    --text-tertiary: 112 126 142;      /* #707E8E */
 
     /* Borders */
-    --border-default: #222e42;
-    --border-strong: #32425c;
-    --border-subtle: #1b2638;
+    --border-default: 38 48 59;        /* #26303B */
+    --border-strong: 54 68 83;         /* #364453 */
+    --border-subtle: 30 38 47;         /* #1E262F */
 
-    /* Primary action (restrained crisp off-white in dark mode) */
-    --brand-primary: #e6ebf2;
-    --brand-primary-hover: #ffffff;
-    --brand-foreground: #0f1623;
+    /* Primary action */
+    --brand-primary: 95 165 129;       /* #5FA581 */
+    --brand-primary-hover: 114 182 147;
+    --brand-foreground: 10 16 13;      /* #0A100D */
+    --accent-rail: 95 165 129;         /* #5FA581 */
+
+    /* Inputs */
+    --bg-input: 16 21 27;
+    --bg-input-placeholder: 106 120 136;
 
     /* Semantic status tokens tuned for dark surfaces */
-    --status-success: #6fb089;
-    --status-success-bg: #14251c;
-    --status-success-border: #254836;
+    --status-success: 108 182 141;     /* #6CB68D */
+    --status-success-bg: 20 39 29;
+    --status-success-border: 38 74 55;
 
-    --status-warning: #d9a04b;
-    --status-warning-bg: #292012;
-    --status-warning-border: #4d391c;
+    --status-warning: 221 164 78;      /* #DDA44E */
+    --status-warning-bg: 42 32 17;
+    --status-warning-border: 82 60 28;
 
-    --status-danger: #d97b7b;
-    --status-danger-bg: #2b1718;
-    --status-danger-border: #52292b;
+    --status-danger: 224 118 118;      /* #E07676 */
+    --status-danger-bg: 45 22 23;
+    --status-danger-border: 88 42 44;
 
-    --status-info: #8fb1ce;
-    --status-info-bg: #15212d;
-    --status-info-border: #283e54;
+    --status-info: 139 175 201;        /* #8BAFC9 */
+    --status-info-bg: 21 33 44;
+    --status-info-border: 42 66 86;
 
-    --status-neutral: #a6b4c8;
-    --status-neutral-bg: #1a2434;
-    --status-neutral-border: #2b3a52;
+    --status-neutral: 165 178 193;     /* #A5B2C1 */
+    --status-neutral-bg: 26 34 43;
+    --status-neutral-border: 47 59 73;
+
+    --scrollbar-thumb: 54 68 83;
+    --scrollbar-sidebar-thumb: 42 52 64;
+    --focus-ring: 95 165 129;
   }
 
   * {
-    border-color: var(--border-default);
+    border-color: rgb(var(--border-default));
   }
 
   html {
@@ -116,18 +151,16 @@
   }
 
   body {
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
+    background-color: rgb(var(--bg-canvas));
+    color: rgb(var(--text-primary));
     overflow-x: hidden;
   }
 
-  /* Consistent accessible focus indicator */
   :focus-visible {
-    outline: 2px solid #263449;
+    outline: 2px solid rgb(var(--focus-ring));
     outline-offset: 2px;
   }
 
-  /* Tabular numbers for financial, metric, and table data */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
@@ -136,7 +169,7 @@
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-color: rgb(var(--scrollbar-thumb)) transparent;
   }
   .scrollbar-thin::-webkit-scrollbar {
     width: 6px;
@@ -146,20 +179,90 @@
     background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: #cbd5e1;
+    background-color: rgb(var(--scrollbar-thumb));
     border-radius: 9999px;
   }
   .scrollbar-sidebar {
     scrollbar-width: thin;
-    scrollbar-color: #263449 transparent;
+    scrollbar-color: rgb(var(--scrollbar-sidebar-thumb)) transparent;
   }
   .scrollbar-sidebar::-webkit-scrollbar {
     width: 5px;
   }
   .scrollbar-sidebar::-webkit-scrollbar-thumb {
-    background-color: #263449;
+    background-color: rgb(var(--scrollbar-sidebar-thumb));
     border-radius: 9999px;
   }
+}
+
+/* Leaflet map theming & crisp control alignment */
+.logitrack-map.leaflet-container {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background-color: rgb(var(--bg-surface-subtle));
+  z-index: 0;
+}
+
+.dark .logitrack-map .leaflet-tile-pane {
+  filter: brightness(0.76) invert(1) contrast(1.04) hue-rotate(196deg) saturate(0.45);
+}
+
+.logitrack-map .leaflet-control-zoom {
+  border: 1px solid rgb(var(--border-default)) !important;
+  border-radius: 6px !important;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+
+.logitrack-map .leaflet-control-zoom a {
+  background-color: rgb(var(--bg-surface)) !important;
+  color: rgb(var(--text-primary)) !important;
+  border-bottom-color: rgb(var(--border-subtle)) !important;
+  width: 30px !important;
+  height: 30px !important;
+  line-height: 29px !important;
+  font-size: 15px !important;
+}
+
+.logitrack-map .leaflet-control-zoom a:hover {
+  background-color: rgb(var(--bg-surface-subtle)) !important;
+}
+
+.logitrack-map .leaflet-control-attribution {
+  background-color: rgb(var(--bg-surface) / 0.88) !important;
+  color: rgb(var(--text-secondary)) !important;
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+}
+
+.logitrack-map .leaflet-control-attribution a {
+  color: rgb(var(--text-primary)) !important;
+}
+
+.logitrack-map .leaflet-popup-content-wrapper,
+.logitrack-map .leaflet-popup-tip {
+  background-color: rgb(var(--bg-surface));
+  color: rgb(var(--text-primary));
+  border: 1px solid rgb(var(--border-default));
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.16);
+}
+
+.logitrack-map .leaflet-tooltip {
+  background-color: rgb(var(--bg-surface));
+  color: rgb(var(--text-primary));
+  border: 1px solid rgb(var(--border-default));
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 7px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.logitrack-map .leaflet-tooltip-top::before {
+  border-top-color: rgb(var(--border-default));
+}
+
+.vehicle-marker-shell {
+  transition: transform 0.9s linear;
 }
 
 @keyframes skeleton-shimmer {
@@ -172,13 +275,13 @@
 }
 
 .skeleton-pulse {
-  background: linear-gradient(90deg, #eceff2 25%, #f5f7f9 50%, #eceff2 75%);
+  background: linear-gradient(90deg, #e5e7e2 25%, #f2f3f0 50%, #e5e7e2 75%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.6s ease-in-out infinite;
 }
 
 .dark .skeleton-pulse {
-  background: linear-gradient(90deg, #172030 25%, #1e2a3f 50%, #172030 75%);
+  background: linear-gradient(90deg, #1b222b 25%, #242e3b 50%, #1b222b 75%);
   background-size: 200% 100%;
 }
 
@@ -200,11 +303,14 @@
 @media (prefers-reduced-motion: reduce) {
   .skeleton-pulse {
     animation: none;
-    background: #eceff2;
+    background: #e5e7e2;
   }
   .dark .skeleton-pulse {
     animation: none;
-    background: #172030;
+    background: #1b222b;
+  }
+  .vehicle-marker-shell {
+    transition: none;
   }
   *,
   *::before,

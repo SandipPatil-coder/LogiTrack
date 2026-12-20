@@ -22,7 +22,7 @@ const OriginMenuContent = React.forwardRef<
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        'z-50 min-w-[180px] overflow-hidden rounded-md border border-line bg-surface p-1 text-ink shadow-popover origin-[var(--radix-dropdown-menu-content-transform-origin)] transition-[opacity,transform] duration-150 data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[state=open]:scale-100 data-[state=open]:opacity-100 motion-reduce:transition-none',
+        'z-50 min-w-[180px] overflow-hidden rounded-md border border-line bg-surface-elevated p-1 text-ink shadow-popover origin-[var(--radix-dropdown-menu-content-transform-origin)] transition-[opacity,transform] duration-150 data-[state=closed]:scale-95 data-[state=closed]:opacity-0 data-[state=open]:scale-100 data-[state=open]:opacity-100 motion-reduce:transition-none',
         className
       )}
       {...props}

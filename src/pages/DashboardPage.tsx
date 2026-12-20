@@ -19,6 +19,7 @@ import {
 import { SAMPLE_DATA_NOTICE } from '@/data/sample-data'
 import { formatShortDate } from '@/lib/utils'
 import { useApp } from '@/context/app-context'
+import { LiveFleetPreviewPanel } from '@/components/dashboard/LiveFleetPreviewPanel'
 import { OperationalHealthPanel } from '@/components/dashboard/OperationalHealthPanel'
 import {
   ShipmentMetricsStrip,
@@ -86,10 +87,6 @@ export function DashboardPage() {
     window.setTimeout(() => setRefreshState('idle'), 1200)
   }
 
-  const handleInspectShipmentById = (shipmentId: string) => {
-    setSelectedShipmentId(shipmentId)
-  }
-
   const handleCreated = (shipmentId: string) => {
     toast({
       variant: 'success',
@@ -104,25 +101,25 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-4">
-      {/* Transparent sample data disclosure */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface-subtle/70 px-3.5 py-2 text-xs text-ink-secondary">
+      {/* Transparent sample & simulation disclosure */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface-subtle/80 px-3.5 py-2 text-xs text-ink-secondary">
         <div className="flex items-center gap-2">
-          <Info className="h-3.5 w-3.5 shrink-0 text-status-info" aria-hidden="true" />
-          <span>{SAMPLE_DATA_NOTICE}</span>
+          <Info className="h-3.5 w-3.5 shrink-0 text-accent-rail" aria-hidden="true" />
+          <span>{SAMPLE_DATA_NOTICE} Map positions are simulated demonstration routes.</span>
         </div>
         <span className="font-mono text-[11px] text-ink-tertiary tabular-nums">
-          Reference date: {formatShortDate(referenceDate.toISOString())}
+          Ref: {formatShortDate(referenceDate.toISOString())}
         </span>
       </div>
 
-      {/* A. Command Center Header */}
+      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[21px] font-semibold tracking-[-0.025em] text-ink">
+          <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-ink">
             Operations Command Center
           </h1>
           <p className="mt-0.5 text-[13px] text-ink-secondary">
-            Monitor active exceptions, shipment lifecycle status, fleet availability, and trip margins.
+            Unified shipment control, simulated fleet visibility, compliance exceptions, and trip profitability.
           </p>
         </div>
 
@@ -163,21 +160,28 @@ export function DashboardPage() {
 
       <SkeletonHandoff loading={isRefreshing} skeleton={<DashboardSkeleton />}>
         <div className="space-y-4">
-          {/* C. Shipment Metrics Strip */}
+          {/* Operational Overview strip */}
           <ShipmentMetricsStrip
             counts={shipmentCounts}
             activeFilter={statusFilter}
             onSelectFilter={setStatusFilter}
           />
 
-          {/* B. Operational Health (prioritized above the fold) */}
-          <OperationalHealthPanel
-            alerts={alerts}
-            referenceDate={referenceDate}
-            onInspectShipment={handleInspectShipmentById}
-          />
+          {/* Control Tower Primary Split: Live Fleet Map Preview + Action Required */}
+          <div className="grid gap-4 xl:grid-cols-12">
+            <div className="xl:col-span-7">
+              <LiveFleetPreviewPanel />
+            </div>
+            <div className="xl:col-span-5">
+              <OperationalHealthPanel
+                alerts={alerts}
+                referenceDate={referenceDate}
+                onInspectShipment={(id) => setSelectedShipmentId(id)}
+              />
+            </div>
+          </div>
 
-          {/* E. Recent Shipments Data Table */}
+          {/* Recent Shipments Table */}
           <RecentShipmentsTable
             shipments={periodShipments}
             statusFilter={statusFilter}
@@ -185,14 +189,14 @@ export function DashboardPage() {
             onSelectShipment={(s) => setSelectedShipmentId(s.id)}
           />
 
-          {/* F & G. Shipment Performance & Financial Overview */}
+          {/* Performance & Financial Overview */}
           <PerformanceFinancialRow
             counts={shipmentCounts}
             onTimeRate={onTimeRate}
             financials={financials}
           />
 
-          {/* D & H. Fleet Overview & Recent Activity */}
+          {/* Fleet Availability & Recent Activity */}
           <div className="grid gap-4 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <FleetOverviewPanel fleet={fleetCounts} />

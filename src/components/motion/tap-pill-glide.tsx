@@ -52,7 +52,7 @@ export function TapPillGlide<T extends string>({
             aria-selected={isActive}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'relative inline-flex shrink-0 items-center gap-1.5 rounded-[4px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263449]',
+              'relative inline-flex shrink-0 items-center gap-1.5 rounded-[4px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-rail/50',
               size === 'sm' ? 'h-6 px-2 text-xs' : 'h-7 px-2.5 text-[12.5px]',
               isActive ? 'text-ink' : 'text-ink-secondary hover:text-ink'
             )}

@@ -19,7 +19,7 @@ export function PerformanceFinancialRow({
   const statusBars = [
     { label: 'Delivered', value: counts.delivered, colorClass: 'bg-status-success' },
     { label: 'In Transit', value: counts.inTransit, colorClass: 'bg-status-warning' },
-    { label: 'Assigned', value: counts.assigned, colorClass: 'bg-[#263449]' },
+    { label: 'Assigned', value: counts.assigned, colorClass: 'bg-brand' },
     { label: 'Pending', value: counts.pending, colorClass: 'bg-[#94a3b8]' },
     { label: 'Delayed', value: counts.delayed, colorClass: 'bg-status-danger' },
   ]
@@ -218,7 +218,7 @@ export function PerformanceFinancialRow({
                         <span className="truncate text-ink-secondary">{item.label}</span>
                         <div className="h-2 overflow-hidden rounded-sm bg-surface-subtle">
                           <div
-                            className="h-full rounded-sm bg-[#263449]/80"
+                            className="h-full rounded-sm bg-brand/80"
                             style={{ width: `${(item.amount / maxExpense) * 100}%` }}
                           />
                         </div>

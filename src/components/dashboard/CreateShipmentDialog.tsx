@@ -121,7 +121,7 @@ export function CreateShipmentDialog({
             </div>
             <DialogPrimitive.Close
               aria-label="Close create shipment dialog"
-              className="rounded-md p-1 text-ink-tertiary hover:bg-surface-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263449]"
+              className="rounded-md p-1 text-ink-tertiary hover:bg-surface-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-rail/50"
             >
               <X className="h-4 w-4" />
             </DialogPrimitive.Close>

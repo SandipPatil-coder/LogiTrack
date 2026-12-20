@@ -57,9 +57,9 @@ export function OperationalHealthPanel({
   }
 
   return (
-    <Panel>
+    <Panel className="flex h-full flex-col">
       <PanelHeader className="py-2.5">
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5">
             <ShieldAlert
               className={
@@ -71,7 +71,7 @@ export function OperationalHealthPanel({
               }
               aria-hidden="true"
             />
-            <PanelTitle>Operational Health</PanelTitle>
+            <PanelTitle>Action Required</PanelTitle>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -108,7 +108,7 @@ export function OperationalHealthPanel({
           No operational exceptions detected in this category.
         </div>
       ) : (
-        <div className="divide-y divide-line-subtle max-h-[296px] overflow-y-auto overflow-x-hidden scrollbar-thin">
+        <div className="divide-y divide-line-subtle flex-1 max-h-[360px] overflow-y-auto overflow-x-hidden scrollbar-thin">
           <AnimatePresence initial={false}>
             {filtered.map((alert) => {
               const relative = formatRelativeDays(alert.dateLabel, referenceDate)
@@ -156,7 +156,7 @@ export function OperationalHealthPanel({
                       <button
                         type="button"
                         onClick={() => handleAction(alert)}
-                        className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink shadow-sm transition-colors hover:bg-surface-subtle hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263449] whitespace-nowrap"
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink shadow-sm transition-colors hover:bg-surface-subtle hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-rail/50 whitespace-nowrap"
                       >
                         <span>{alert.actionLabel}</span>
                         <ArrowRight className="h-3 w-3 text-ink-tertiary" aria-hidden="true" />

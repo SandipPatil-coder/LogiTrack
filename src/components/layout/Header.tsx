@@ -56,7 +56,7 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-surface/85 lg:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-header/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-header/85 lg:px-6">
       {/* Left: mobile menu toggle + breadcrumb */}
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
@@ -206,7 +206,7 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
           <OriginMenuTrigger asChild>
             <button
               type="button"
-              className="flex items-center gap-2 rounded-md border border-transparent px-1.5 py-1 text-left transition-colors hover:border-line hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263449]"
+              className="flex items-center gap-2 rounded-md border border-transparent px-1.5 py-1 text-left transition-colors hover:border-line hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-rail/40"
             >
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line bg-surface-subtle text-ink-secondary">
                 <UserCircle2 className="h-4 w-4" aria-hidden="true" />

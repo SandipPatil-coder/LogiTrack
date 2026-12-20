@@ -78,7 +78,7 @@ export function ShipmentMetricsStrip({
               onClick={() => onSelectFilter(item.key)}
               aria-pressed={isActive}
               className={cn(
-                'group flex flex-col items-start px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#263449]',
+                'group flex flex-col items-start px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-rail',
                 isActive ? 'bg-surface-subtle/90' : 'hover:bg-canvas/70'
               )}
             >

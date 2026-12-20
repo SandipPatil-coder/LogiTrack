@@ -5,6 +5,7 @@ import {
   ClipboardList,
   GitBranch,
   LayoutDashboard,
+  Map as MapIcon,
   Package,
   ReceiptIndianRupee,
   Settings,
@@ -51,6 +52,15 @@ export const NAV_ITEMS: NavItem[] = [
     section: 'workspace',
     allowedRoles: ['admin', 'manager', 'office_employee', 'driver'],
     description: 'Operations Command Center overview',
+  },
+  {
+    id: 'live-map',
+    label: 'Live Operations Map',
+    path: '/live-map',
+    icon: MapIcon,
+    section: 'workspace',
+    allowedRoles: ['admin', 'manager', 'office_employee', 'driver'],
+    description: 'Simulated live fleet tracking and route monitoring',
   },
   {
     id: 'shipments',

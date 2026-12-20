@@ -84,7 +84,7 @@ export function SearchExpand({
         placeholder={placeholder}
         aria-label={ariaLabel}
         className={cn(
-          'h-8 w-full rounded-md border border-line bg-surface pl-8 pr-12 text-[12.5px] text-ink shadow-sm transition-colors placeholder:text-ink-tertiary focus-visible:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263449]/20 [&::-webkit-search-cancel-button]:hidden',
+          'h-8 w-full rounded-md border border-line bg-input pl-8 pr-12 text-[12.5px] text-ink shadow-sm transition-colors placeholder:text-ink-tertiary focus-visible:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-rail/30 [&::-webkit-search-cancel-button]:hidden',
           isExpanded && 'bg-surface'
         )}
       />
