@@ -6,6 +6,7 @@ import {
   ProgressButton,
   SkeletonHandoff,
   TapPillGlide,
+  useToast,
   type ActionState,
 } from '@/components/motion'
 import {
@@ -36,6 +37,7 @@ type ReportingPeriod = '7d' | '14d' | '30d' | 'all'
 
 export function DashboardPage() {
   const { shipments, vehicles, activity, alerts, referenceDate } = useApp()
+  const { toast } = useToast()
 
   const [period, setPeriod] = React.useState<ReportingPeriod>('all')
   const [statusFilter, setStatusFilter] = React.useState<ShipmentFilterKey>('all')
@@ -43,7 +45,6 @@ export function DashboardPage() {
   const [refreshState, setRefreshState] = React.useState<ActionState>('idle')
   const [createOpen, setCreateOpen] = React.useState(false)
   const [selectedShipmentId, setSelectedShipmentId] = React.useState<string | null>(null)
-  const [toastMessage, setToastMessage] = React.useState<string | null>(null)
 
   const periodShipments = React.useMemo(
     () => filterShipmentsByPeriod(shipments, period, referenceDate),
@@ -90,8 +91,15 @@ export function DashboardPage() {
   }
 
   const handleCreated = (shipmentId: string) => {
-    setToastMessage(`Created ${shipmentId} in the pending dispatch queue.`)
-    window.setTimeout(() => setToastMessage(null), 4000)
+    toast({
+      variant: 'success',
+      title: `Shipment ${shipmentId} created`,
+      description: 'Added to the pending dispatch queue.',
+      action: {
+        label: 'Inspect',
+        onClick: () => setSelectedShipmentId(shipmentId),
+      },
+    })
   }
 
   return (
@@ -106,15 +114,6 @@ export function DashboardPage() {
           Reference date: {formatShortDate(referenceDate.toISOString())}
         </span>
       </div>
-
-      {toastMessage && (
-        <div
-          role="status"
-          className="rounded-md border border-status-success-border bg-status-success-bg px-3.5 py-2 text-xs font-medium text-status-success"
-        >
-          {toastMessage}
-        </div>
-      )}
 
       {/* A. Command Center Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { flushSync } from 'react-dom'
 import {
   SAMPLE_ACTIVITY,
   SAMPLE_DRIVERS,
@@ -6,6 +7,7 @@ import {
   SAMPLE_SHIPMENTS,
   SAMPLE_VEHICLES,
 } from '@/data/sample-data'
+import { runThemeWipe } from '@/components/motion'
 import { buildOperationalAlerts } from '@/lib/operations'
 import type {
   ActivityEvent,
@@ -27,9 +29,13 @@ export interface CreateShipmentInput {
   tripRevenue: number | null
 }
 
+export type ThemeMode = 'light' | 'dark'
+
 interface AppContextValue {
   role: UserRole
   setRole: (role: UserRole) => void
+  theme: ThemeMode
+  toggleTheme: (origin?: { x: number; y: number }) => void
   globalSearch: string
   setGlobalSearch: (query: string) => void
   compactDensity: boolean
@@ -48,13 +54,43 @@ interface AppContextValue {
   resetSampleData: () => void
 }
 
+const THEME_STORAGE_KEY = 'logitrack-theme'
+
+function readInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light'
+  const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
+  return stored === 'dark' ? 'dark' : 'light'
+}
+
 const AppContext = React.createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [role, setRole] = React.useState<UserRole>('admin')
+  const [theme, setTheme] = React.useState<ThemeMode>(readInitialTheme)
   const [globalSearch, setGlobalSearch] = React.useState('')
   const [compactDensity, setCompactDensity] = React.useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
+
+  React.useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+  }, [theme])
+
+  const toggleTheme = React.useCallback((origin?: { x: number; y: number }) => {
+    runThemeWipe({
+      originX: origin?.x,
+      originY: origin?.y,
+      applyTheme: () => {
+        flushSync(() => {
+          setTheme((prev) => {
+            const next = prev === 'dark' ? 'light' : 'dark'
+            document.documentElement.classList.toggle('dark', next === 'dark')
+            return next
+          })
+        })
+      },
+    })
+  }, [])
 
   const [shipments, setShipments] = React.useState<Shipment[]>(SAMPLE_SHIPMENTS)
   const [vehicles, setVehicles] = React.useState<Vehicle[]>(SAMPLE_VEHICLES)
@@ -193,6 +229,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => ({
       role,
       setRole,
+      theme,
+      toggleTheme,
       globalSearch,
       setGlobalSearch,
       compactDensity,
@@ -212,6 +250,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       role,
+      theme,
+      toggleTheme,
       globalSearch,
       compactDensity,
       sidebarCollapsed,

@@ -1,7 +1,6 @@
-import * as React from 'react'
 import { Panel, PanelContent, PanelDescription, PanelHeader, PanelTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { HoldToConfirm, TapPillGlide, ToggleSquash } from '@/components/motion'
+import { HoldToConfirm, TapPillGlide, ToggleSquash, useToast } from '@/components/motion'
 import { ROLE_LABELS } from '@/config/navigation'
 import { useApp } from '@/context/app-context'
 import type { UserRole } from '@/types/logistics'
@@ -17,18 +16,23 @@ export function SettingsPage() {
   const {
     role,
     setRole,
+    theme,
+    toggleTheme,
     compactDensity,
     setCompactDensity,
     sidebarCollapsed,
     setSidebarCollapsed,
     resetSampleData,
   } = useApp()
-  const [resetNotice, setResetNotice] = React.useState<string | null>(null)
+  const { toast } = useToast()
 
   const handleReset = () => {
     resetSampleData()
-    setResetNotice('Preview sample records restored to their default state.')
-    window.setTimeout(() => setResetNotice(null), 3500)
+    toast({
+      variant: 'success',
+      title: 'Sample data restored',
+      description: 'Preview shipments, vehicles, drivers, and logs returned to default state.',
+    })
   }
 
   return (
@@ -56,6 +60,20 @@ export function SettingsPage() {
             </div>
           </PanelHeader>
           <PanelContent className="divide-y divide-line-subtle p-0">
+            <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+              <div>
+                <div className="text-[13px] font-medium text-ink">Dark mode</div>
+                <div className="text-xs text-ink-secondary">
+                  Low-glare graphite interface tuned for night-shift dispatch operations.
+                </div>
+              </div>
+              <ToggleSquash
+                label="Dark mode"
+                checked={theme === 'dark'}
+                onCheckedChange={() => toggleTheme()}
+              />
+            </div>
+
             <div className="flex items-center justify-between gap-4 px-4 py-3.5">
               <div>
                 <div className="text-[13px] font-medium text-ink">Compact table rows</div>
@@ -123,9 +141,6 @@ export function SettingsPage() {
           <PanelContent className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-[13px] text-ink-secondary">
               Restore all shipments, vehicles, drivers, and activity logs to the original sample dataset.
-              {resetNotice && (
-                <div className="mt-1 text-xs font-medium text-status-success">{resetNotice}</div>
-              )}
             </div>
             <HoldToConfirm
               label="Reset sample data"

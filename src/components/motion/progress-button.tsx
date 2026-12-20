@@ -1,8 +1,9 @@
 import * as React from 'react'
-import { Check, Loader2, AlertCircle } from 'lucide-react'
+import { Loader2, AlertCircle } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { CheckmarkDraw } from './checkmark-draw'
 import { DURATION, EASE_ENTERPRISE } from './motion-utils'
 
 export type ActionState = 'idle' | 'loading' | 'success' | 'error'
@@ -74,9 +75,7 @@ export function ProgressButton({
       {currentState === 'loading' && (
         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
       )}
-      {currentState === 'success' && (
-        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-      )}
+      {currentState === 'success' && <CheckmarkDraw />}
       {currentState === 'error' && (
         <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
       )}

@@ -54,6 +54,57 @@
     --status-neutral-border: #d8e0e8;
   }
 
+  .dark {
+    /* Refined night-shift graphite surfaces (high legibility, low glare) */
+    --bg-canvas: #0c111a;
+    --bg-surface: #121a27;
+    --bg-surface-subtle: #192334;
+
+    /* Sidebar steps slightly deeper than main surface */
+    --bg-sidebar: #090d14;
+    --bg-sidebar-hover: #141c2a;
+    --bg-sidebar-active: #1f2d42;
+    --border-sidebar: #182231;
+    --text-sidebar: #dce2ec;
+    --text-sidebar-muted: #7c8aa1;
+
+    /* Typography */
+    --text-primary: #e6ebf2;
+    --text-secondary: #98a6bc;
+    --text-tertiary: #6e7e96;
+
+    /* Borders */
+    --border-default: #222e42;
+    --border-strong: #32425c;
+    --border-subtle: #1b2638;
+
+    /* Primary action (restrained crisp off-white in dark mode) */
+    --brand-primary: #e6ebf2;
+    --brand-primary-hover: #ffffff;
+    --brand-foreground: #0f1623;
+
+    /* Semantic status tokens tuned for dark surfaces */
+    --status-success: #6fb089;
+    --status-success-bg: #14251c;
+    --status-success-border: #254836;
+
+    --status-warning: #d9a04b;
+    --status-warning-bg: #292012;
+    --status-warning-border: #4d391c;
+
+    --status-danger: #d97b7b;
+    --status-danger-bg: #2b1718;
+    --status-danger-border: #52292b;
+
+    --status-info: #8fb1ce;
+    --status-info-bg: #15212d;
+    --status-info-border: #283e54;
+
+    --status-neutral: #a6b4c8;
+    --status-neutral-bg: #1a2434;
+    --status-neutral-border: #2b3a52;
+  }
+
   * {
     border-color: var(--border-default);
   }
@@ -126,10 +177,34 @@
   animation: skeleton-shimmer 1.6s ease-in-out infinite;
 }
 
+.dark .skeleton-pulse {
+  background: linear-gradient(90deg, #172030 25%, #1e2a3f 50%, #172030 75%);
+  background-size: 200% 100%;
+}
+
+/* Native View Transitions support for smooth circular Dark Mode Wipe */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton-pulse {
     animation: none;
     background: #eceff2;
+  }
+  .dark .skeleton-pulse {
+    animation: none;
+    background: #172030;
   }
   *,
   *::before,

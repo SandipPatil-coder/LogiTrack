@@ -1,9 +1,10 @@
 import * as React from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react'
 import { Panel, PanelHeader, PanelTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { TapPillGlide } from '@/components/motion'
+import { EASE_ENTERPRISE, TapPillGlide } from '@/components/motion'
 import { AlertSeverityBadge } from '@/components/shared/StatusBadges'
 import { formatRelativeDays, formatShortDate } from '@/lib/utils'
 import type { AlertCategory, OperationalAlert } from '@/types/logistics'
@@ -22,6 +23,7 @@ export function OperationalHealthPanel({
   onInspectShipment,
 }: OperationalHealthPanelProps) {
   const navigate = useNavigate()
+  const prefersReducedMotion = useReducedMotion()
   const [category, setCategory] = React.useState<FilterCategory>('all')
 
   const counts = React.useMemo(() => {
@@ -106,56 +108,65 @@ export function OperationalHealthPanel({
           No operational exceptions detected in this category.
         </div>
       ) : (
-        <div className="divide-y divide-line-subtle max-h-[296px] overflow-y-auto scrollbar-thin">
-          {filtered.map((alert) => {
-            const relative = formatRelativeDays(alert.dateLabel, referenceDate)
-            return (
-              <div
-                key={alert.id}
-                className="flex flex-col gap-2 px-4 py-2.5 transition-colors hover:bg-canvas/70 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-              >
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <AlertSeverityBadge severity={alert.severity} />
-                    <span className="font-mono text-[11.5px] font-semibold text-ink">
-                      {alert.recordId}
-                    </span>
-                    <span className="text-[12.5px] font-medium text-ink">
-                      {alert.title}
-                    </span>
-                  </div>
-                  <p className="text-xs leading-[18px] text-ink-secondary">
-                    {alert.reason}
-                  </p>
-                </div>
+        <div className="divide-y divide-line-subtle max-h-[296px] overflow-y-auto overflow-x-hidden scrollbar-thin">
+          <AnimatePresence initial={false}>
+            {filtered.map((alert) => {
+              const relative = formatRelativeDays(alert.dateLabel, referenceDate)
+              return (
+                <motion.div
+                  key={alert.id}
+                  layout={!prefersReducedMotion}
+                  initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                  transition={{ duration: 0.22, ease: EASE_ENTERPRISE }}
+                  className="overflow-hidden"
+                >
+                  <div className="flex flex-col gap-2 px-4 py-2.5 transition-colors hover:bg-canvas/70 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <AlertSeverityBadge severity={alert.severity} />
+                        <span className="font-mono text-[11.5px] font-semibold text-ink">
+                          {alert.recordId}
+                        </span>
+                        <span className="text-[12.5px] font-medium text-ink">
+                          {alert.title}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-[18px] text-ink-secondary">
+                        {alert.reason}
+                      </p>
+                    </div>
 
-                <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-                  <div className="text-left sm:text-right">
-                    <div className="text-[11.5px] font-medium text-ink tabular-nums">
-                      {formatShortDate(alert.dateLabel)}
-                    </div>
-                    <div
-                      className={
-                        alert.severity === 'critical'
-                          ? 'text-[11px] font-medium text-status-danger'
-                          : 'text-[11px] text-ink-tertiary'
-                      }
-                    >
-                      {relative}
+                    <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                      <div className="text-left sm:text-right">
+                        <div className="text-[11.5px] font-medium text-ink tabular-nums">
+                          {formatShortDate(alert.dateLabel)}
+                        </div>
+                        <div
+                          className={
+                            alert.severity === 'critical'
+                              ? 'text-[11px] font-medium text-status-danger'
+                              : 'text-[11px] text-ink-tertiary'
+                          }
+                        >
+                          {relative}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleAction(alert)}
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink shadow-sm transition-colors hover:bg-surface-subtle hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263449] whitespace-nowrap"
+                      >
+                        <span>{alert.actionLabel}</span>
+                        <ArrowRight className="h-3 w-3 text-ink-tertiary" aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleAction(alert)}
-                    className="inline-flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink shadow-sm transition-colors hover:bg-surface-subtle hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#263449] whitespace-nowrap"
-                  >
-                    <span>{alert.actionLabel}</span>
-                    <ArrowRight className="h-3 w-3 text-ink-tertiary" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            )
-          })}
+                </motion.div>
+              )
+            })}
+          </AnimatePresence>
         </div>
       )}
     </Panel>

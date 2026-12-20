@@ -21,6 +21,7 @@ import {
   OriginMenuTrigger,
   SearchExpand,
   TapPillGlide,
+  useToast,
 } from '@/components/motion'
 import { ShipmentStatusBadge } from '@/components/shared/StatusBadges'
 import { cn, formatShortDate } from '@/lib/utils'
@@ -61,6 +62,7 @@ export function RecentShipmentsTable({
     compactDensity,
     updateShipmentStatus,
   } = useApp()
+  const { toast } = useToast()
 
   const [tableSearch, setTableSearch] = React.useState('')
   const [sortField, setSortField] = React.useState<SortField>('expectedDelivery')
@@ -361,7 +363,14 @@ export function RecentShipmentsTable({
                             shipment.status === 'delayed') && <OriginMenuSeparator />}
                           {shipment.status === 'assigned' && (
                             <OriginMenuItem
-                              onSelect={() => updateShipmentStatus(shipment.id, 'in_transit')}
+                              onSelect={() => {
+                                updateShipmentStatus(shipment.id, 'in_transit')
+                                toast({
+                                  variant: 'info',
+                                  title: `${shipment.id} marked In Transit`,
+                                  description: `${shipment.origin} → ${shipment.destination}`,
+                                })
+                              }}
                             >
                               <Truck className="h-3.5 w-3.5 text-ink-tertiary" />
                               <span>Mark in transit</span>
@@ -370,7 +379,14 @@ export function RecentShipmentsTable({
                           {(shipment.status === 'in_transit' ||
                             shipment.status === 'delayed') && (
                             <OriginMenuItem
-                              onSelect={() => updateShipmentStatus(shipment.id, 'delivered')}
+                              onSelect={() => {
+                                updateShipmentStatus(shipment.id, 'delivered')
+                                toast({
+                                  variant: 'success',
+                                  title: `${shipment.id} marked Delivered`,
+                                  description: `${shipment.origin} → ${shipment.destination}`,
+                                })
+                              }}
                             >
                               <CheckCircle2 className="h-3.5 w-3.5 text-status-success" />
                               <span>Mark delivered</span>

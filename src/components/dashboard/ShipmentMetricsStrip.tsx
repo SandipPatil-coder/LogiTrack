@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { NumberOdometer } from '@/components/motion'
 import type { ShipmentCounts, ShipmentStatus } from '@/types/logistics'
 
 export type ShipmentFilterKey = 'all' | ShipmentStatus
@@ -98,7 +99,7 @@ export function ShipmentMetricsStrip({
                   item.accentClass
                 )}
               >
-                {item.value}
+                <NumberOdometer value={item.value} />
               </span>
               <span className="mt-0.5 text-[11px] text-ink-tertiary">
                 {item.sublabel}

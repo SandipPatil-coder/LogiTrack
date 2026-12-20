@@ -5,9 +5,11 @@ import {
   ChevronDown,
   ChevronRight,
   Menu,
+  Moon,
   RotateCcw,
   Settings,
   ShieldCheck,
+  Sun,
   UserCircle2,
 } from 'lucide-react'
 import { getNavItemByPath, ROLE_LABELS } from '@/config/navigation'
@@ -20,6 +22,7 @@ import {
   OriginMenuSeparator,
   OriginMenuTrigger,
   SearchExpand,
+  useToast,
 } from '@/components/motion'
 import { AlertSeverityBadge } from '@/components/shared/StatusBadges'
 import { Button } from '@/components/ui/button'
@@ -33,11 +36,14 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
   const {
     role,
     setRole,
+    theme,
+    toggleTheme,
     globalSearch,
     setGlobalSearch,
     alerts,
     resetSampleData,
   } = useApp()
+  const { toast } = useToast()
 
   const activeNav = getNavItemByPath(location.pathname)
   const criticalCount = alerts.filter((a) => a.severity === 'critical').length
@@ -90,6 +96,28 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
             enableGlobalShortcut
           />
         </div>
+
+        {/* Accessible theme switch with circular Dark Mode Wipe */}
+        <Button
+          type="button"
+          variant="secondary"
+          size="icon"
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect()
+            toggleTheme({
+              x: rect.left + rect.width / 2,
+              y: rect.top + rect.height / 2,
+            })
+          }}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+        >
+          {theme === 'dark' ? (
+            <Sun className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
+          ) : (
+            <Moon className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
+          )}
+        </Button>
 
         {/* Notifications Popover */}
         <PopoverPrimitive.Root>
@@ -218,7 +246,16 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
               <Settings className="h-3.5 w-3.5 text-ink-tertiary" />
               <span>Workspace settings</span>
             </OriginMenuItem>
-            <OriginMenuItem onSelect={resetSampleData}>
+            <OriginMenuItem
+              onSelect={() => {
+                resetSampleData()
+                toast({
+                  variant: 'success',
+                  title: 'Sample records restored',
+                  description: 'All preview shipments, vehicles, and alerts were reset.',
+                })
+              }}
+            >
               <RotateCcw className="h-3.5 w-3.5 text-ink-tertiary" />
               <span>Reset sample records</span>
             </OriginMenuItem>

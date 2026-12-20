@@ -1,7 +1,7 @@
 import * as React from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { AlertTriangle, Calendar, MapPin, Package, Truck, User, X } from 'lucide-react'
-import { HoldToConfirm, ProgressButton } from '@/components/motion'
+import { HoldToConfirm, ProgressButton, useToast } from '@/components/motion'
 import { ShipmentStatusBadge } from '@/components/shared/StatusBadges'
 import { formatCurrency, formatShortDateTime } from '@/lib/utils'
 import { useApp } from '@/context/app-context'
@@ -19,6 +19,7 @@ export function ShipmentDetailDrawer({
   onOpenChange,
 }: ShipmentDetailDrawerProps) {
   const { vehicles, drivers, updateShipmentStatus, cancelAssignment } = useApp()
+  const { toast } = useToast()
   const [notice, setNotice] = React.useState<string | null>(null)
 
   React.useEffect(() => {
@@ -46,6 +47,11 @@ export function ShipmentDetailDrawer({
     await new Promise((resolve) => window.setTimeout(resolve, 300))
     updateShipmentStatus(shipment.id, next)
     setNotice(message)
+    toast({
+      variant: 'success',
+      title: `${shipment.id} updated`,
+      description: message,
+    })
   }
 
   return (
@@ -236,6 +242,11 @@ export function ShipmentDetailDrawer({
                   onConfirm={() => {
                     cancelAssignment(shipment.id)
                     setNotice('Assignment cancelled; vehicle and driver released.')
+                    toast({
+                      variant: 'warning',
+                      title: `Assignment cancelled on ${shipment.id}`,
+                      description: 'Vehicle and driver released back to available pool.',
+                    })
                   }}
                 />
               )}

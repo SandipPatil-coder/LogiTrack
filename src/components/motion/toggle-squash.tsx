@@ -60,7 +60,7 @@ export const ToggleSquash = React.forwardRef<
             stiffness: 600,
             damping: 32,
           }}
-          className="pointer-events-none block h-4 rounded-full bg-white shadow-sm"
+          className="pointer-events-none block h-4 rounded-full bg-white dark:bg-[#0f1623] shadow-sm"
           style={
             prefersReducedMotion
               ? {
