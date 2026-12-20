@@ -28,7 +28,7 @@ import { AlertSeverityBadge } from '@/components/shared/StatusBadges'
 import { Button } from '@/components/ui/button'
 import type { UserRole } from '@/types/logistics'
 
-const ALL_ROLES: UserRole[] = ['admin', 'operations_manager', 'dispatcher', 'accountant']
+const ALL_ROLES: UserRole[] = ['admin', 'manager', 'office_employee', 'driver']
 
 export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
   const location = useLocation()

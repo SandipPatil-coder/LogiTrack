@@ -27,10 +27,10 @@ export interface NavItem {
 }
 
 export const ROLE_LABELS: Record<UserRole, string> = {
-  admin: 'Administrator',
-  operations_manager: 'Operations Manager',
-  dispatcher: 'Dispatcher',
-  accountant: 'Accountant',
+  admin: 'Admin',
+  manager: 'Manager',
+  office_employee: 'Office Employee',
+  driver: 'Driver',
 }
 
 export const NAV_SECTIONS: Array<{
@@ -49,7 +49,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/',
     icon: LayoutDashboard,
     section: 'workspace',
-    allowedRoles: ['admin', 'operations_manager', 'dispatcher', 'accountant'],
+    allowedRoles: ['admin', 'manager', 'office_employee', 'driver'],
     description: 'Operations Command Center overview',
   },
   {
@@ -58,7 +58,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/shipments',
     icon: Package,
     section: 'workspace',
-    allowedRoles: ['admin', 'operations_manager', 'dispatcher', 'accountant'],
+    allowedRoles: ['admin', 'manager', 'office_employee', 'driver'],
     description: 'Central shipment register and lifecycle tracking',
     badgeKey: 'pendingShipments',
   },
@@ -68,7 +68,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/vehicles',
     icon: Truck,
     section: 'workspace',
-    allowedRoles: ['admin', 'operations_manager', 'dispatcher'],
+    allowedRoles: ['admin', 'manager', 'office_employee'],
     description: 'Company-owned fleet inventory and readiness',
   },
   {
@@ -77,7 +77,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/drivers',
     icon: Users,
     section: 'workspace',
-    allowedRoles: ['admin', 'operations_manager', 'dispatcher'],
+    allowedRoles: ['admin', 'manager', 'office_employee'],
     description: 'Driver roster, availability, and compliance records',
   },
   {
@@ -86,8 +86,8 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/allocation',
     icon: GitBranch,
     section: 'workspace',
-    allowedRoles: ['admin', 'operations_manager', 'dispatcher'],
-    description: 'Match pending shipments with available vehicles and drivers',
+    allowedRoles: ['admin', 'manager', 'office_employee'],
+    description: 'Flexible trip-wise allocation of vehicles, drivers, and shipments',
   },
   {
     id: 'expenses',
@@ -95,8 +95,8 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/expenses',
     icon: ReceiptIndianRupee,
     section: 'operations',
-    allowedRoles: ['admin', 'operations_manager', 'accountant'],
-    description: 'Fuel, toll, allowance, and trip profitability ledger',
+    allowedRoles: ['admin', 'manager', 'office_employee'],
+    description: 'Revenue, expenses, driver advances, and trip settlements',
   },
   {
     id: 'maintenance',
@@ -104,8 +104,8 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/maintenance',
     icon: Wrench,
     section: 'operations',
-    allowedRoles: ['admin', 'operations_manager'],
-    description: 'Service schedules, repairs, insurance, permits, and expiry alerts',
+    allowedRoles: ['admin', 'manager', 'office_employee'],
+    description: 'Service schedules, repairs, insurance, permits, and expiry warnings',
     badgeKey: 'alerts',
   },
   {
@@ -114,7 +114,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/reports',
     icon: BarChart3,
     section: 'operations',
-    allowedRoles: ['admin', 'operations_manager', 'accountant'],
+    allowedRoles: ['admin', 'manager'],
     description: 'Operational performance, utilization, and financial reporting',
   },
   {
@@ -123,7 +123,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/activity',
     icon: Activity,
     section: 'administration',
-    allowedRoles: ['admin', 'operations_manager'],
+    allowedRoles: ['admin', 'manager'],
     description: 'Chronological audit trail of operational actions',
   },
   {
@@ -141,7 +141,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/settings',
     icon: Settings,
     section: 'administration',
-    allowedRoles: ['admin', 'operations_manager', 'dispatcher', 'accountant'],
+    allowedRoles: ['admin', 'manager', 'office_employee', 'driver'],
     description: 'Workspace preferences, alert thresholds, and preview controls',
   },
 ]

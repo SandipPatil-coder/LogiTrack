@@ -7,9 +7,9 @@ import type { UserRole } from '@/types/logistics'
 
 const ROLE_OPTIONS: Array<{ value: UserRole; label: string }> = [
   { value: 'admin', label: ROLE_LABELS.admin },
-  { value: 'operations_manager', label: 'Ops Manager' },
-  { value: 'dispatcher', label: ROLE_LABELS.dispatcher },
-  { value: 'accountant', label: ROLE_LABELS.accountant },
+  { value: 'manager', label: ROLE_LABELS.manager },
+  { value: 'office_employee', label: ROLE_LABELS.office_employee },
+  { value: 'driver', label: ROLE_LABELS.driver },
 ]
 
 export function SettingsPage() {

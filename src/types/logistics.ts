@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'operations_manager' | 'dispatcher' | 'accountant'
+export type UserRole = 'admin' | 'manager' | 'office_employee' | 'driver'
 
 export type ShipmentStatus = 'pending' | 'assigned' | 'in_transit' | 'delivered' | 'delayed'
 
