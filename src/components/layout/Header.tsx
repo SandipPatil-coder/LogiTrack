@@ -187,7 +187,7 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu: () => void }) {
                 <div className="truncate text-[12.5px] font-medium leading-4 text-ink">
                   Preview User
                 </div>
-                <div className="truncate text-[11px] leading-3.5 text-ink-secondary">
+                <div className="truncate text-[11px] leading-[14px] text-ink-secondary">
                   {ROLE_LABELS[role]}
                 </div>
               </div>
