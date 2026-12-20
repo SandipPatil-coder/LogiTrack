@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Truck } from 'lucide-react'
+import { ArrowRight, Truck, Users } from 'lucide-react'
 import { Panel, PanelContent, PanelHeader, PanelTitle } from '@/components/ui/card'
 import { VelocityTilt } from '@/components/motion'
+import { computeDriverCounts } from '@/lib/fleet'
+import { useApp } from '@/context/app-context'
 import type { FleetCounts } from '@/types/logistics'
 
 interface FleetOverviewPanelProps {
@@ -9,6 +11,12 @@ interface FleetOverviewPanelProps {
 }
 
 export function FleetOverviewPanel({ fleet }: FleetOverviewPanelProps) {
+  const { drivers, alerts } = useApp()
+  const driverCounts = computeDriverCounts(drivers)
+  const docComplianceAlerts = alerts.filter(
+    (a) => (a.category === 'compliance' || a.category === 'driver') && a.severity !== 'info'
+  ).length
+
   const total = fleet.total || 1
   const assignedPct = (fleet.assigned / total) * 100
   const availablePct = (fleet.available / total) * 100
@@ -110,6 +118,29 @@ export function FleetOverviewPanel({ fleet }: FleetOverviewPanelProps) {
                 </dd>
               </div>
             </dl>
+
+            {/* Derived Driver & Compliance summary */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line-subtle bg-canvas/40 px-3 py-2 text-xs">
+              <Link
+                to="/drivers"
+                className="inline-flex items-center gap-1.5 font-medium text-ink hover:underline"
+              >
+                <Users className="h-3.5 w-3.5 text-ink-tertiary" />
+                <span className="tabular-nums">
+                  {driverCounts.total} drivers ({driverCounts.available} available · {driverCounts.assigned} assigned)
+                </span>
+              </Link>
+              <Link
+                to="/vehicles"
+                className={
+                  docComplianceAlerts > 0
+                    ? 'font-medium text-status-warning hover:underline tabular-nums'
+                    : 'text-ink-tertiary hover:underline tabular-nums'
+                }
+              >
+                {docComplianceAlerts} compliance alert(s)
+              </Link>
+            </div>
           </div>
         </PanelContent>
       </Panel>

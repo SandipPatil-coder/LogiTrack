@@ -17,7 +17,7 @@ export type PaymentStatus = 'pending' | 'partial' | 'paid' | 'not_billed'
 
 export type VehicleStatus = 'available' | 'assigned' | 'maintenance'
 
-export type DriverStatus = 'available' | 'on_trip' | 'off_duty'
+export type DriverStatus = 'available' | 'assigned' | 'on_trip' | 'off_duty' | 'unavailable'
 
 export type AlertSeverity = 'critical' | 'warning' | 'info'
 
@@ -29,18 +29,39 @@ export interface ComplianceDocument {
   id: string
   type: string
   number: string
+  issuedDate?: string
   expiryDate: string
+}
+
+export interface MaintenanceRecord {
+  id: string
+  vehicleId: string
+  maintenanceType: string
+  serviceDate: string
+  description: string
+  /** Cost is strictly nullable when invoice is not yet recorded (never defaulted to 0). */
+  costAmount: number | null
+  odometerKm?: number
+  nextServiceDate?: string
+  workshopName?: string
+  createdAt: string
 }
 
 export interface Vehicle {
   id: string
   registrationNumber: string
   type: string
+  manufacturer?: string
+  model?: string
+  manufacturingYear?: number
   capacityTons: number
+  fuelType?: 'diesel' | 'petrol' | 'cng' | 'electric' | 'hybrid'
+  registrationDate?: string
   status: VehicleStatus
   odometerKm: number
   nextMaintenanceDueKm: number
   nextMaintenanceDate: string
+  notes?: string
   documents: ComplianceDocument[]
 }
 
@@ -48,8 +69,15 @@ export interface Driver {
   id: string
   fullName: string
   phone: string
+  email?: string
+  address?: string
   status: DriverStatus
   licenseNumber: string
+  licenseCategory?: string
+  licenseExpiryDate?: string
+  joiningDate?: string
+  emergencyContact?: string
+  notes?: string
   assignedVehicleId: string | null
   documents: ComplianceDocument[]
 }

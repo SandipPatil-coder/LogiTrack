@@ -71,15 +71,15 @@ export function ProgressButton({
     currentState === 'error' ? 'destructive' : variant
 
   const content = (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap leading-none">
       {currentState === 'loading' && (
-        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
       )}
       {currentState === 'success' && <CheckmarkDraw />}
       {currentState === 'error' && (
-        <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       )}
-      <span>
+      <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
         {currentState === 'loading'
           ? loadingLabel
           : currentState === 'success'
@@ -99,8 +99,9 @@ export function ProgressButton({
       aria-busy={currentState === 'loading'}
       onClick={handleClick}
       className={cn(
-        'relative overflow-hidden transition-colors',
-        currentState === 'success' && 'bg-status-success text-white hover:bg-status-success',
+        'relative overflow-hidden whitespace-nowrap transition-colors',
+        currentState === 'success' &&
+          'border-status-success bg-status-success text-white hover:bg-status-success',
         className
       )}
     >

@@ -10,7 +10,11 @@ import { ShipmentsPage } from '@/pages/ShipmentsPage'
 import { ShipmentCreatePage } from '@/pages/ShipmentCreatePage'
 import { ShipmentDetailsPage } from '@/pages/ShipmentDetailsPage'
 import { VehiclesPage } from '@/pages/VehiclesPage'
+import { VehicleCreatePage } from '@/pages/VehicleCreatePage'
+import { VehicleDetailsPage } from '@/pages/VehicleDetailsPage'
 import { DriversPage } from '@/pages/DriversPage'
+import { DriverCreatePage } from '@/pages/DriverCreatePage'
+import { DriverDetailsPage } from '@/pages/DriverDetailsPage'
 import {
   ActivityLogsPage,
   AllocationPage,
@@ -36,7 +40,11 @@ export default function App() {
                   <Route path="shipments/new" element={<ShipmentCreatePage />} />
                   <Route path="shipments/:id" element={<ShipmentDetailsPage />} />
                   <Route path="vehicles" element={<VehiclesPage />} />
+                  <Route path="vehicles/new" element={<VehicleCreatePage />} />
+                  <Route path="vehicles/:id" element={<VehicleDetailsPage />} />
                   <Route path="drivers" element={<DriversPage />} />
+                  <Route path="drivers/new" element={<DriverCreatePage />} />
+                  <Route path="drivers/:id" element={<DriverDetailsPage />} />
                   <Route path="allocation" element={<AllocationPage />} />
                   <Route path="expenses" element={<ExpensesPage />} />
                   <Route path="maintenance" element={<MaintenancePage />} />

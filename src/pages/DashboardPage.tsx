@@ -81,10 +81,26 @@ export function DashboardPage() {
     if (refreshState === 'loading') return
     setRefreshState('loading')
     setIsRefreshing(true)
-    await new Promise((resolve) => window.setTimeout(resolve, 480))
-    setIsRefreshing(false)
-    setRefreshState('success')
-    window.setTimeout(() => setRefreshState('idle'), 1200)
+    try {
+      await new Promise((resolve) => window.setTimeout(resolve, 480))
+      setIsRefreshing(false)
+      setRefreshState('success')
+      toast({
+        variant: 'success',
+        title: 'Dashboard refreshed',
+        description: 'Latest operational counts, fleet status, and alerts are up to date.',
+      })
+      window.setTimeout(() => setRefreshState('idle'), 1200)
+    } catch {
+      setIsRefreshing(false)
+      setRefreshState('error')
+      toast({
+        variant: 'error',
+        title: 'Refresh failed',
+        description: 'Could not refresh dashboard metrics. Please try again.',
+      })
+      window.setTimeout(() => setRefreshState('idle'), 1500)
+    }
   }
 
   const handleCreated = (shipmentId: string) => {
@@ -144,9 +160,10 @@ export function DashboardPage() {
             loadingLabel="Refreshing…"
             successLabel="Updated"
             aria-label="Refresh operational data"
+            className="h-8 min-w-[110px] px-3.5"
           >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            Refresh
+            <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Refresh</span>
           </ProgressButton>
 
           <MagneticButton>

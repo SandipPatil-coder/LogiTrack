@@ -53,8 +53,10 @@ const DRIVER_STATUS_META: Record<
   { label: string; variant: 'neutral' | 'success' | 'warning' | 'danger' | 'info' }
 > = {
   available: { label: 'Available', variant: 'success' },
+  assigned: { label: 'Assigned', variant: 'info' },
   on_trip: { label: 'On Trip', variant: 'info' },
   off_duty: { label: 'Off Duty', variant: 'neutral' },
+  unavailable: { label: 'Unavailable', variant: 'danger' },
 }
 
 export function DriverStatusBadge({ status }: { status: DriverStatus }) {

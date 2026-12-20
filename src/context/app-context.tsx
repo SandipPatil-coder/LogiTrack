@@ -16,9 +16,12 @@ import {
   isValidStatusTransition,
   resolveCityCoords,
 } from '@/lib/shipments'
+import { generateNextDriverId, generateNextVehicleId } from '@/lib/fleet'
 import type {
   ActivityEvent,
+  ComplianceDocument,
   Driver,
+  MaintenanceRecord,
   OperationalAlert,
   PaymentStatus,
   Shipment,
@@ -57,6 +60,46 @@ export interface CreateShipmentInput {
   paymentStatus?: PaymentStatus
 }
 
+export interface CreateVehicleInput {
+  registrationNumber: string
+  type: string
+  manufacturer?: string
+  model?: string
+  manufacturingYear?: number
+  capacityTons: number
+  fuelType?: Vehicle['fuelType']
+  registrationDate?: string
+  odometerKm?: number
+  nextMaintenanceDate?: string
+  notes?: string
+  documents?: Omit<ComplianceDocument, 'id'>[]
+}
+
+export interface CreateDriverInput {
+  fullName: string
+  id?: string
+  phone: string
+  email?: string
+  address?: string
+  licenseNumber: string
+  licenseCategory?: string
+  licenseExpiryDate?: string
+  joiningDate?: string
+  emergencyContact?: string
+  notes?: string
+}
+
+export interface AddMaintenanceInput {
+  vehicleId: string
+  maintenanceType: string
+  serviceDate: string
+  description: string
+  costAmount: number | null
+  odometerKm?: number
+  nextServiceDate?: string
+  workshopName?: string
+}
+
 export type ThemeMode = 'light' | 'dark'
 
 interface AppContextValue {
@@ -75,6 +118,7 @@ interface AppContextValue {
   tripShipmentLinks: TripShipmentLink[]
   vehicles: Vehicle[]
   drivers: Driver[]
+  maintenanceRecords: MaintenanceRecord[]
   activity: ActivityEvent[]
   alerts: OperationalAlert[]
   referenceDate: Date
@@ -85,6 +129,11 @@ interface AppContextValue {
     note?: string
   ) => { ok: boolean; error?: string }
   cancelAssignment: (shipmentId: string) => void
+  createVehicle: (input: CreateVehicleInput) => Vehicle
+  updateVehicle: (vehicleId: string, patch: Partial<Vehicle>) => void
+  createDriver: (input: CreateDriverInput) => Driver
+  updateDriver: (driverId: string, patch: Partial<Driver>) => void
+  addMaintenanceRecord: (input: AddMaintenanceInput) => MaintenanceRecord
   resetSampleData: () => void
 }
 
@@ -206,6 +255,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   )
   const [vehicles, setVehicles] = React.useState<Vehicle[]>(SAMPLE_VEHICLES)
   const [drivers, setDrivers] = React.useState<Driver[]>(SAMPLE_DRIVERS)
+  const [maintenanceRecords, setMaintenanceRecords] = React.useState<MaintenanceRecord[]>([])
   const [activity, setActivity] = React.useState<ActivityEvent[]>(SAMPLE_ACTIVITY)
 
   const alerts = React.useMemo(
@@ -440,6 +490,153 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [shipments]
   )
 
+  const createVehicle = React.useCallback(
+    (input: CreateVehicleInput): Vehicle => {
+      const id = generateNextVehicleId(vehicles)
+      const nowIso = new Date().toISOString()
+      const vehicle: Vehicle = {
+        id,
+        registrationNumber: input.registrationNumber.trim().toUpperCase(),
+        type: input.type.trim(),
+        manufacturer: input.manufacturer?.trim() || undefined,
+        model: input.model?.trim() || undefined,
+        manufacturingYear: input.manufacturingYear,
+        capacityTons: input.capacityTons,
+        fuelType: input.fuelType,
+        registrationDate: input.registrationDate || undefined,
+        status: 'available',
+        odometerKm: input.odometerKm ?? 0,
+        nextMaintenanceDueKm: (input.odometerKm ?? 0) + 10000,
+        nextMaintenanceDate: input.nextMaintenanceDate || '2027-03-31',
+        notes: input.notes?.trim() || undefined,
+        documents: (input.documents ?? []).map((d, idx) => ({
+          ...d,
+          id: `DOC-${id}-${idx + 1}`,
+        })),
+      }
+      setVehicles((prev) => [vehicle, ...prev])
+      setActivity((prev) => [
+        {
+          id: `ACT-${Date.now()}`,
+          type: 'maintenance_updated',
+          actor: 'Operations Desk',
+          actorRole: 'Current Session',
+          summary: `Registered company vehicle ${vehicle.registrationNumber} (${vehicle.type})`,
+          recordId: vehicle.registrationNumber,
+          timestamp: nowIso,
+        },
+        ...prev,
+      ])
+      return vehicle
+    },
+    [vehicles]
+  )
+
+  const updateVehicle = React.useCallback((vehicleId: string, patch: Partial<Vehicle>) => {
+    setVehicles((prev) =>
+      prev.map((v) => (v.id === vehicleId ? { ...v, ...patch } : v))
+    )
+  }, [])
+
+  const createDriver = React.useCallback(
+    (input: CreateDriverInput): Driver => {
+      const id = input.id?.trim() || generateNextDriverId(drivers)
+      const nowIso = new Date().toISOString()
+      const docs: ComplianceDocument[] = []
+      if (input.licenseExpiryDate) {
+        docs.push({
+          id: `DOC-${id}-LIC`,
+          type: 'Commercial License',
+          number: input.licenseNumber.trim().toUpperCase(),
+          expiryDate: input.licenseExpiryDate,
+        })
+      }
+      const driver: Driver = {
+        id,
+        fullName: input.fullName.trim(),
+        phone: input.phone.trim(),
+        email: input.email?.trim() || undefined,
+        address: input.address?.trim() || undefined,
+        status: 'available',
+        licenseNumber: input.licenseNumber.trim().toUpperCase(),
+        licenseCategory: input.licenseCategory?.trim() || undefined,
+        licenseExpiryDate: input.licenseExpiryDate || undefined,
+        joiningDate: input.joiningDate || undefined,
+        emergencyContact: input.emergencyContact?.trim() || undefined,
+        notes: input.notes?.trim() || undefined,
+        assignedVehicleId: null,
+        documents: docs,
+      }
+      setDrivers((prev) => [driver, ...prev])
+      setActivity((prev) => [
+        {
+          id: `ACT-${Date.now()}`,
+          type: 'maintenance_updated',
+          actor: 'Operations Desk',
+          actorRole: 'Current Session',
+          summary: `Registered driver ${driver.fullName} (${driver.id})`,
+          recordId: driver.id,
+          timestamp: nowIso,
+        },
+        ...prev,
+      ])
+      return driver
+    },
+    [drivers]
+  )
+
+  const updateDriver = React.useCallback((driverId: string, patch: Partial<Driver>) => {
+    setDrivers((prev) =>
+      prev.map((d) => (d.id === driverId ? { ...d, ...patch } : d))
+    )
+  }, [])
+
+  const addMaintenanceRecord = React.useCallback((input: AddMaintenanceInput): MaintenanceRecord => {
+    const nowIso = new Date().toISOString()
+    const record: MaintenanceRecord = {
+      id: `MNT-${Date.now()}`,
+      vehicleId: input.vehicleId,
+      maintenanceType: input.maintenanceType.trim(),
+      serviceDate: input.serviceDate,
+      description: input.description.trim(),
+      costAmount: input.costAmount,
+      odometerKm: input.odometerKm,
+      nextServiceDate: input.nextServiceDate || undefined,
+      workshopName: input.workshopName?.trim() || undefined,
+      createdAt: nowIso,
+    }
+    setMaintenanceRecords((prev) => [record, ...prev])
+    if (input.nextServiceDate) {
+      setVehicles((prev) =>
+        prev.map((v) =>
+          v.id === input.vehicleId
+            ? {
+                ...v,
+                nextMaintenanceDate: input.nextServiceDate!,
+                odometerKm:
+                  input.odometerKm !== undefined && input.odometerKm > v.odometerKm
+                    ? input.odometerKm
+                    : v.odometerKm,
+              }
+            : v
+        )
+      )
+    }
+    setActivity((prev) => [
+      {
+        id: `ACT-${Date.now()}`,
+        type: 'maintenance_updated',
+        actor: 'Operations Desk',
+        actorRole: 'Current Session',
+        summary: `Logged ${record.maintenanceType} for ${input.vehicleId}`,
+        recordId: input.vehicleId,
+        timestamp: nowIso,
+      },
+      ...prev,
+    ])
+    return record
+  }, [])
+
   const resetSampleData = React.useCallback(() => {
     const fresh = hydrateShipments(SAMPLE_SHIPMENTS)
     const freshTrips = buildInitialTripsFromShipments(fresh)
@@ -448,6 +645,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setTripShipmentLinks(freshTrips.links)
     setVehicles(SAMPLE_VEHICLES)
     setDrivers(SAMPLE_DRIVERS)
+    setMaintenanceRecords([])
     setActivity(SAMPLE_ACTIVITY)
   }, [])
 
@@ -468,12 +666,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       tripShipmentLinks,
       vehicles,
       drivers,
+      maintenanceRecords,
       activity,
       alerts,
       referenceDate: SAMPLE_REFERENCE_DATE,
       createShipment,
       updateShipmentStatus,
       cancelAssignment,
+      createVehicle,
+      updateVehicle,
+      createDriver,
+      updateDriver,
+      addMaintenanceRecord,
       resetSampleData,
     }),
     [
@@ -488,11 +692,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       tripShipmentLinks,
       vehicles,
       drivers,
+      maintenanceRecords,
       activity,
       alerts,
       createShipment,
       updateShipmentStatus,
       cancelAssignment,
+      createVehicle,
+      updateVehicle,
+      createDriver,
+      updateDriver,
+      addMaintenanceRecord,
       resetSampleData,
     ]
   )
