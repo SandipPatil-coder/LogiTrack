@@ -7,6 +7,8 @@ import { AppShell } from '@/components/layout/AppShell'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { LiveOperationsMapPage } from '@/pages/LiveOperationsMapPage'
 import { ShipmentsPage } from '@/pages/ShipmentsPage'
+import { ShipmentCreatePage } from '@/pages/ShipmentCreatePage'
+import { ShipmentDetailsPage } from '@/pages/ShipmentDetailsPage'
 import { VehiclesPage } from '@/pages/VehiclesPage'
 import { DriversPage } from '@/pages/DriversPage'
 import {
@@ -31,6 +33,8 @@ export default function App() {
                   <Route index element={<DashboardPage />} />
                   <Route path="live-map" element={<LiveOperationsMapPage />} />
                   <Route path="shipments" element={<ShipmentsPage />} />
+                  <Route path="shipments/new" element={<ShipmentCreatePage />} />
+                  <Route path="shipments/:id" element={<ShipmentDetailsPage />} />
                   <Route path="vehicles" element={<VehiclesPage />} />
                   <Route path="drivers" element={<DriversPage />} />
                   <Route path="allocation" element={<AllocationPage />} />

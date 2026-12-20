@@ -34,10 +34,14 @@ type SortDir = 'asc' | 'desc'
 
 const STATUS_SORT_ORDER: Record<Shipment['status'], number> = {
   delayed: 0,
-  pending: 1,
-  assigned: 2,
-  in_transit: 3,
-  delivered: 4,
+  registered: 1,
+  pending: 2,
+  assigned: 3,
+  dispatched: 4,
+  in_transit: 5,
+  at_delivery: 6,
+  delivered: 7,
+  cancelled: 8,
 }
 
 const PAGE_SIZE = 7
@@ -89,11 +93,15 @@ export function RecentShipmentsTable({
   const statusCounts = React.useMemo(() => {
     const counts: Record<ShipmentFilterKey, number> = {
       all: shipments.length,
+      registered: 0,
       pending: 0,
       assigned: 0,
+      dispatched: 0,
       in_transit: 0,
+      at_delivery: 0,
       delivered: 0,
       delayed: 0,
+      cancelled: 0,
     }
     for (const s of shipments) counts[s.status] += 1
     return counts
@@ -101,7 +109,24 @@ export function RecentShipmentsTable({
 
   const filteredAndSorted = React.useMemo(() => {
     const list = shipments.filter((s) => {
-      if (statusFilter !== 'all' && s.status !== statusFilter) return false
+      if (statusFilter !== 'all') {
+        if (statusFilter === 'pending' && s.status !== 'pending' && s.status !== 'registered') {
+          return false
+        } else if (
+          statusFilter === 'in_transit' &&
+          s.status !== 'in_transit' &&
+          s.status !== 'dispatched' &&
+          s.status !== 'at_delivery'
+        ) {
+          return false
+        } else if (
+          statusFilter !== 'pending' &&
+          statusFilter !== 'in_transit' &&
+          s.status !== statusFilter
+        ) {
+          return false
+        }
+      }
       if (!effectiveQuery) return true
       const veh = s.vehicleId ? vehicleMap.get(s.vehicleId)?.registrationNumber ?? '' : ''
       const drv = s.driverId ? driverMap.get(s.driverId)?.fullName ?? '' : ''
@@ -189,9 +214,20 @@ export function RecentShipmentsTable({
             options={[
               { value: 'all', label: 'All', count: statusCounts.all },
               { value: 'delayed', label: 'Delayed', count: statusCounts.delayed },
-              { value: 'pending', label: 'Pending', count: statusCounts.pending },
+              {
+                value: 'pending',
+                label: 'Pending',
+                count: statusCounts.pending + statusCounts.registered,
+              },
               { value: 'assigned', label: 'Assigned', count: statusCounts.assigned },
-              { value: 'in_transit', label: 'Transit', count: statusCounts.in_transit },
+              {
+                value: 'in_transit',
+                label: 'Transit',
+                count:
+                  statusCounts.in_transit +
+                  statusCounts.dispatched +
+                  statusCounts.at_delivery,
+              },
               { value: 'delivered', label: 'Delivered', count: statusCounts.delivered },
             ]}
           />

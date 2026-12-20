@@ -2,7 +2,7 @@ import * as React from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { ChevronLeft, ChevronRight, Radio, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { NAV_ITEMS, NAV_SECTIONS, type NavItem } from '@/config/navigation'
 import { useApp } from '@/context/app-context'
@@ -110,7 +110,6 @@ function SidebarNavContent({
                       ? location.pathname === '/'
                       : location.pathname.startsWith(item.path)
                   const badgeValue = getBadgeValue(item)
-                  const isLiveMap = item.id === 'live-map'
 
                   const linkNode = (
                     <NavLink
@@ -142,16 +141,7 @@ function SidebarNavContent({
                       {!collapsed && (
                         <>
                           <span className="truncate">{item.label}</span>
-                          {isLiveMap && (
-                            <span
-                              title="Simulated demo feed active"
-                              className="ml-auto inline-flex items-center gap-1 rounded-sm border border-status-success-border bg-status-success-bg px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.04em] text-status-success"
-                            >
-                              <Radio className="h-2.5 w-2.5" aria-hidden="true" />
-                              Sim
-                            </span>
-                          )}
-                          {!isLiveMap && badgeValue !== null && (
+                          {badgeValue !== null && (
                             <span
                               className={cn(
                                 'ml-auto rounded-sm px-1.5 py-0.5 text-[10.5px] font-semibold leading-none tabular-nums',

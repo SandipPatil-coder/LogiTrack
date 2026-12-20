@@ -9,24 +9,52 @@ import {
 } from '@/data/sample-data'
 import { runThemeWipe } from '@/components/motion'
 import { buildOperationalAlerts } from '@/lib/operations'
+import {
+  buildInitialTimeline,
+  generateNextShipmentId,
+  getStatusLabel,
+  isValidStatusTransition,
+  resolveCityCoords,
+} from '@/lib/shipments'
 import type {
   ActivityEvent,
   Driver,
   OperationalAlert,
+  PaymentStatus,
   Shipment,
+  ShipmentPriority,
   ShipmentStatus,
+  Trip,
+  TripShipmentLink,
   UserRole,
   Vehicle,
 } from '@/types/logistics'
 
 export interface CreateShipmentInput {
+  lrNumber?: string
+  bookingDate?: string
+  priority?: ShipmentPriority
   customerName: string
+  customerContactPerson?: string
+  customerPhone?: string
+  customerEmail?: string
   origin: string
+  pickupAddress?: string
+  pickupContactPerson?: string
+  pickupPhone?: string
+  scheduledPickup?: string
   destination: string
+  deliveryAddress?: string
+  deliveryContactPerson?: string
+  deliveryPhone?: string
   cargoSummary: string
+  quantity?: number
   weightTons: number
+  weightUnit?: 'tons' | 'kg' | 'boxes' | 'pallets'
+  specialHandling?: string
   expectedDelivery: string
   tripRevenue: number | null
+  paymentStatus?: PaymentStatus
 }
 
 export type ThemeMode = 'light' | 'dark'
@@ -43,13 +71,19 @@ interface AppContextValue {
   sidebarCollapsed: boolean
   setSidebarCollapsed: (collapsed: boolean) => void
   shipments: Shipment[]
+  trips: Trip[]
+  tripShipmentLinks: TripShipmentLink[]
   vehicles: Vehicle[]
   drivers: Driver[]
   activity: ActivityEvent[]
   alerts: OperationalAlert[]
   referenceDate: Date
   createShipment: (input: CreateShipmentInput) => Shipment
-  updateShipmentStatus: (shipmentId: string, nextStatus: ShipmentStatus) => void
+  updateShipmentStatus: (
+    shipmentId: string,
+    nextStatus: ShipmentStatus,
+    note?: string
+  ) => { ok: boolean; error?: string }
   cancelAssignment: (shipmentId: string) => void
   resetSampleData: () => void
 }
@@ -60,6 +94,73 @@ function readInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light'
   const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
   return stored === 'dark' ? 'dark' : 'light'
+}
+
+/** Builds normalized many-to-many Trip & TripShipmentLink records from initial shipments. */
+function buildInitialTripsFromShipments(shipments: Shipment[]): {
+  trips: Trip[]
+  links: TripShipmentLink[]
+} {
+  const trips: Trip[] = []
+  const links: TripShipmentLink[] = []
+  let seq = 101
+
+  for (const s of shipments) {
+    if (!s.vehicleId && !s.driverId) continue
+    const tripId = `TRP-${seq}`
+    const tripCode = `TRP-2026-${seq}`
+    seq += 1
+
+    const tripStatus: Trip['status'] =
+      s.status === 'delivered'
+        ? 'completed'
+        : s.status === 'cancelled'
+          ? 'cancelled'
+          : s.status === 'assigned'
+            ? 'planned'
+            : 'in_transit'
+
+    trips.push({
+      id: tripId,
+      tripCode,
+      vehicleId: s.vehicleId,
+      driverId: s.driverId,
+      origin: s.origin,
+      destination: s.destination,
+      status: tripStatus,
+      plannedDeparture: s.scheduledPickup ?? s.createdAt,
+      plannedArrival: s.expectedDelivery,
+    })
+
+    links.push({
+      id: `LNK-${tripId}-${s.id}`,
+      tripId,
+      shipmentId: s.id,
+      legOrder: 1,
+      allocatedWeightTons: s.weightTons,
+      legStatus:
+        s.status === 'delivered'
+          ? 'delivered'
+          : s.status === 'assigned'
+            ? 'loaded'
+            : 'in_transit',
+    })
+  }
+
+  return { trips, links }
+}
+
+function hydrateShipments(raw: Shipment[]): Shipment[] {
+  return raw.map((s) => ({
+    ...s,
+    bookingDate: s.bookingDate ?? s.createdAt.slice(0, 10),
+    priority: s.priority ?? 'standard',
+    paymentStatus: s.paymentStatus ?? (s.tripRevenue !== null ? 'pending' : 'not_billed'),
+    timeline: buildInitialTimeline(s),
+    originCoords: s.originCoords ?? resolveCityCoords(s.origin) ?? undefined,
+    destinationCoords: s.destinationCoords ?? resolveCityCoords(s.destination) ?? undefined,
+    dataSource: s.dataSource ?? 'sample',
+  }))
 }
 
 const AppContext = React.createContext<AppContextValue | null>(null)
@@ -92,7 +193,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
-  const [shipments, setShipments] = React.useState<Shipment[]>(SAMPLE_SHIPMENTS)
+  const initialHydrated = React.useMemo(() => hydrateShipments(SAMPLE_SHIPMENTS), [])
+  const initialTripData = React.useMemo(
+    () => buildInitialTripsFromShipments(initialHydrated),
+    [initialHydrated]
+  )
+
+  const [shipments, setShipments] = React.useState<Shipment[]>(initialHydrated)
+  const [trips, setTrips] = React.useState<Trip[]>(initialTripData.trips)
+  const [tripShipmentLinks, setTripShipmentLinks] = React.useState<TripShipmentLink[]>(
+    initialTripData.links
+  )
   const [vehicles, setVehicles] = React.useState<Vehicle[]>(SAMPLE_VEHICLES)
   const [drivers, setDrivers] = React.useState<Driver[]>(SAMPLE_DRIVERS)
   const [activity, setActivity] = React.useState<ActivityEvent[]>(SAMPLE_ACTIVITY)
@@ -108,118 +219,233 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [shipments, vehicles, drivers]
   )
 
-  const createShipment = React.useCallback((input: CreateShipmentInput): Shipment => {
-    const nextNum = 47 + Math.floor(Math.random() * 50)
-    const id = `SHP-2026-0${nextNum}`
-    const created: Shipment = {
-      id,
-      customerName: input.customerName.trim(),
-      origin: input.origin.trim(),
-      destination: input.destination.trim(),
-      cargoSummary: input.cargoSummary.trim() || 'General freight',
-      weightTons: input.weightTons,
-      status: 'pending',
-      vehicleId: null,
-      driverId: null,
-      createdAt: SAMPLE_REFERENCE_DATE.toISOString(),
-      expectedDelivery: new Date(input.expectedDelivery).toISOString(),
-      deliveredAt: null,
-      tripRevenue: input.tripRevenue,
-      expenses: null,
-    }
-    setShipments((prev) => [created, ...prev])
-    setActivity((prev) => [
-      {
-        id: `ACT-${Date.now()}`,
-        type: 'shipment_created',
-        actor: 'Preview User',
-        actorRole: 'Current Session',
-        summary: `Created pending shipment for ${created.customerName} (${created.origin} → ${created.destination})`,
-        recordId: created.id,
-        timestamp: SAMPLE_REFERENCE_DATE.toISOString(),
-      },
-      ...prev,
-    ])
-    return created
-  }, [])
+  const createShipment = React.useCallback(
+    (input: CreateShipmentInput): Shipment => {
+      const id = generateNextShipmentId(shipments)
+      const nowIso = SAMPLE_REFERENCE_DATE.toISOString()
+
+      const created: Shipment = {
+        id,
+        lrNumber: input.lrNumber?.trim() || undefined,
+        bookingDate: input.bookingDate || nowIso.slice(0, 10),
+        priority: input.priority ?? 'standard',
+        customerName: input.customerName.trim(),
+        customerContactPerson: input.customerContactPerson?.trim() || undefined,
+        customerPhone: input.customerPhone?.trim() || undefined,
+        customerEmail: input.customerEmail?.trim() || undefined,
+        origin: input.origin.trim(),
+        pickupAddress: input.pickupAddress?.trim() || undefined,
+        pickupContactPerson: input.pickupContactPerson?.trim() || undefined,
+        pickupPhone: input.pickupPhone?.trim() || undefined,
+        scheduledPickup: input.scheduledPickup
+          ? new Date(input.scheduledPickup).toISOString()
+          : undefined,
+        destination: input.destination.trim(),
+        deliveryAddress: input.deliveryAddress?.trim() || undefined,
+        deliveryContactPerson: input.deliveryContactPerson?.trim() || undefined,
+        deliveryPhone: input.deliveryPhone?.trim() || undefined,
+        cargoSummary: input.cargoSummary.trim() || 'General freight',
+        quantity: input.quantity,
+        weightTons: input.weightTons,
+        weightUnit: input.weightUnit ?? 'tons',
+        specialHandling: input.specialHandling?.trim() || undefined,
+        status: 'pending',
+        vehicleId: null,
+        driverId: null,
+        createdAt: nowIso,
+        expectedDelivery: new Date(input.expectedDelivery).toISOString(),
+        deliveredAt: null,
+        tripRevenue: input.tripRevenue,
+        paymentStatus:
+          input.paymentStatus ?? (input.tripRevenue !== null ? 'pending' : 'not_billed'),
+        expenses: null,
+        timeline: [
+          {
+            id: `TL-${id}-reg`,
+            status: 'registered',
+            timestamp: nowIso,
+            actor: 'Operations Desk',
+            note: `Shipment registered for ${input.customerName.trim()}`,
+          },
+          {
+            id: `TL-${id}-pend`,
+            status: 'pending',
+            timestamp: nowIso,
+            actor: 'Operations Desk',
+            note: 'Queued for vehicle and driver allocation',
+          },
+        ],
+        originCoords: resolveCityCoords(input.origin) ?? undefined,
+        destinationCoords: resolveCityCoords(input.destination) ?? undefined,
+        dataSource: 'sample',
+      }
+
+      setShipments((prev) => [created, ...prev])
+      setActivity((prev) => [
+        {
+          id: `ACT-${Date.now()}`,
+          type: 'shipment_created',
+          actor: 'Operations Desk',
+          actorRole: 'Current Session',
+          summary: `Registered ${created.id} for ${created.customerName} (${created.origin} → ${created.destination})`,
+          recordId: created.id,
+          timestamp: nowIso,
+        },
+        ...prev,
+      ])
+      return created
+    },
+    [shipments]
+  )
 
   const updateShipmentStatus = React.useCallback(
-    (shipmentId: string, nextStatus: ShipmentStatus) => {
+    (
+      shipmentId: string,
+      nextStatus: ShipmentStatus,
+      note?: string
+    ): { ok: boolean; error?: string } => {
+      const target = shipments.find((s) => s.id === shipmentId)
+      if (!target) return { ok: false, error: 'Shipment not found.' }
+
+      if (!isValidStatusTransition(target.status, nextStatus)) {
+        return {
+          ok: false,
+          error: `Cannot move from ${getStatusLabel(target.status)} to ${getStatusLabel(nextStatus)}.`,
+        }
+      }
+
+      const nowIso = new Date().toISOString()
+      const timelineEvent = {
+        id: `TL-${shipmentId}-${Date.now()}`,
+        status: nextStatus,
+        timestamp: nowIso,
+        actor: 'Operations Desk',
+        note: note?.trim() || undefined,
+      }
+
       setShipments((prev) =>
         prev.map((s) =>
           s.id === shipmentId
             ? {
                 ...s,
                 status: nextStatus,
-                deliveredAt:
-                  nextStatus === 'delivered'
-                    ? SAMPLE_REFERENCE_DATE.toISOString()
-                    : s.deliveredAt,
+                deliveredAt: nextStatus === 'delivered' ? nowIso : s.deliveredAt,
+                delayReason:
+                  nextStatus === 'delayed' ? note?.trim() || s.delayReason : s.delayReason,
+                timeline: [...(s.timeline ?? buildInitialTimeline(s)), timelineEvent],
               }
             : s
         )
       )
+
+      // Update linked trip status when completed/cancelled
+      if (nextStatus === 'delivered' || nextStatus === 'cancelled') {
+        const linkedTripIds = tripShipmentLinks
+          .filter((l) => l.shipmentId === shipmentId)
+          .map((l) => l.tripId)
+        if (linkedTripIds.length > 0) {
+          setTrips((prev) =>
+            prev.map((t) =>
+              linkedTripIds.includes(t.id)
+                ? { ...t, status: nextStatus === 'delivered' ? 'completed' : 'cancelled' }
+                : t
+            )
+          )
+          setTripShipmentLinks((prev) =>
+            prev.map((l) =>
+              l.shipmentId === shipmentId
+                ? { ...l, legStatus: nextStatus === 'delivered' ? 'delivered' : 'planned' }
+                : l
+            )
+          )
+        }
+      }
+
       setActivity((prev) => [
         {
           id: `ACT-${Date.now()}`,
           type: 'status_changed',
-          actor: 'Preview User',
+          actor: 'Operations Desk',
           actorRole: 'Current Session',
-          summary: `Updated ${shipmentId} status to ${nextStatus.replace('_', ' ')}`,
+          summary: `Updated ${shipmentId} status to ${getStatusLabel(nextStatus)}${note ? ` — ${note}` : ''}`,
           recordId: shipmentId,
-          timestamp: SAMPLE_REFERENCE_DATE.toISOString(),
+          timestamp: nowIso,
+        },
+        ...prev,
+      ])
+      return { ok: true }
+    },
+    [shipments, tripShipmentLinks]
+  )
+
+  const cancelAssignment = React.useCallback(
+    (shipmentId: string) => {
+      const target = shipments.find((s) => s.id === shipmentId)
+      if (!target) return
+      const nowIso = new Date().toISOString()
+
+      setShipments((prev) =>
+        prev.map((s) =>
+          s.id === shipmentId
+            ? {
+                ...s,
+                status: 'pending',
+                vehicleId: null,
+                driverId: null,
+                timeline: [
+                  ...(s.timeline ?? buildInitialTimeline(s)),
+                  {
+                    id: `TL-${shipmentId}-unassign-${Date.now()}`,
+                    status: 'pending',
+                    timestamp: nowIso,
+                    actor: 'Operations Desk',
+                    note: 'Vehicle and driver assignment cancelled',
+                  },
+                ],
+              }
+            : s
+        )
+      )
+      if (target.vehicleId) {
+        setVehicles((prev) =>
+          prev.map((v) =>
+            v.id === target.vehicleId && v.status === 'assigned'
+              ? { ...v, status: 'available' }
+              : v
+          )
+        )
+      }
+      if (target.driverId) {
+        setDrivers((prev) =>
+          prev.map((d) =>
+            d.id === target.driverId && d.status === 'on_trip'
+              ? { ...d, status: 'available', assignedVehicleId: null }
+              : d
+          )
+        )
+      }
+      setActivity((prev) => [
+        {
+          id: `ACT-${Date.now()}`,
+          type: 'status_changed',
+          actor: 'Operations Desk',
+          actorRole: 'Current Session',
+          summary: `Cancelled vehicle and driver assignment on ${shipmentId}; returned to pending queue`,
+          recordId: shipmentId,
+          timestamp: nowIso,
         },
         ...prev,
       ])
     },
-    []
+    [shipments]
   )
 
-  const cancelAssignment = React.useCallback((shipmentId: string) => {
-    const target = shipments.find((s) => s.id === shipmentId)
-    if (!target) return
-
-    setShipments((prev) =>
-      prev.map((s) =>
-        s.id === shipmentId
-          ? { ...s, status: 'pending', vehicleId: null, driverId: null }
-          : s
-      )
-    )
-    if (target.vehicleId) {
-      setVehicles((prev) =>
-        prev.map((v) =>
-          v.id === target.vehicleId && v.status === 'assigned'
-            ? { ...v, status: 'available' }
-            : v
-        )
-      )
-    }
-    if (target.driverId) {
-      setDrivers((prev) =>
-        prev.map((d) =>
-          d.id === target.driverId && d.status === 'on_trip'
-            ? { ...d, status: 'available', assignedVehicleId: null }
-            : d
-        )
-      )
-    }
-    setActivity((prev) => [
-      {
-        id: `ACT-${Date.now()}`,
-        type: 'status_changed',
-        actor: 'Preview User',
-        actorRole: 'Current Session',
-        summary: `Cancelled vehicle and driver assignment on ${shipmentId}; returned to pending queue`,
-        recordId: shipmentId,
-        timestamp: SAMPLE_REFERENCE_DATE.toISOString(),
-      },
-      ...prev,
-    ])
-  }, [shipments])
-
   const resetSampleData = React.useCallback(() => {
-    setShipments(SAMPLE_SHIPMENTS)
+    const fresh = hydrateShipments(SAMPLE_SHIPMENTS)
+    const freshTrips = buildInitialTripsFromShipments(fresh)
+    setShipments(fresh)
+    setTrips(freshTrips.trips)
+    setTripShipmentLinks(freshTrips.links)
     setVehicles(SAMPLE_VEHICLES)
     setDrivers(SAMPLE_DRIVERS)
     setActivity(SAMPLE_ACTIVITY)
@@ -238,6 +464,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       sidebarCollapsed,
       setSidebarCollapsed,
       shipments,
+      trips,
+      tripShipmentLinks,
       vehicles,
       drivers,
       activity,
@@ -256,6 +484,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       compactDensity,
       sidebarCollapsed,
       shipments,
+      trips,
+      tripShipmentLinks,
       vehicles,
       drivers,
       activity,

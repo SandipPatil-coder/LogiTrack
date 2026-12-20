@@ -4,45 +4,27 @@ import {
   Clock,
   Crosshair,
   List,
+  LocateFixed,
   Map as MapIcon,
   Package,
-  Pause,
-  Play,
-  Radio,
-  RotateCcw,
   X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { SearchExpand, TapPillGlide } from '@/components/motion'
+import { SearchExpand } from '@/components/motion'
 import { FleetMapCanvas } from '@/components/map/FleetMapCanvas'
 import { VehicleDetailPanel } from '@/components/map/VehicleDetailPanel'
 import { ShipmentMapPanel } from '@/components/map/ShipmentMapPanel'
 import { formatFreshnessLabel, VEHICLE_TRACK_META } from '@/components/map/map-helpers'
-import { DEMO_TRACKING_LABEL } from '@/simulation/demo-fleet'
 import { useSimulation } from '@/simulation/simulation-context'
-import type {
-  SimulatedShipmentSummary,
-  SimulationSpeed,
-} from '@/simulation/types'
+import type { SimulatedShipmentSummary } from '@/simulation/types'
 import { cn } from '@/lib/utils'
 
 type MapFilterKey = 'all' | 'in_transit' | 'available' | 'delayed' | 'completed'
 
 export function LiveOperationsMapPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const {
-    vehicles,
-    summary,
-    runState,
-    speed,
-    lastTickIso,
-    startSimulation,
-    pauseSimulation,
-    resumeSimulation,
-    resetSimulation,
-    setSpeed,
-  } = useSimulation()
+  const { vehicles, summary, lastTickIso } = useSimulation()
 
   const initialVehicleFromUrl = searchParams.get('vehicle')
   const [filter, setFilter] = React.useState<MapFilterKey>('all')
@@ -64,15 +46,37 @@ export function LiveOperationsMapPage() {
 
   const itemRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map())
 
-  // Sync deep-link ?vehicle=<id> when arriving from Dashboard preview
+  // Sync deep-link ?vehicle=<id> or ?shipment=<id> when arriving from Dashboard / Shipments
   React.useEffect(() => {
-    const paramId = searchParams.get('vehicle')
-    if (paramId && vehicles.some((v) => v.id === paramId)) {
-      setSelectedVehicleId(paramId)
-      setSelectedShipment(null)
-      setSidebarMode('detail')
-      setFitMode('selected')
-      setFitTrigger((n) => n + 1)
+    const paramVehicle = searchParams.get('vehicle')
+    const paramShipment = searchParams.get('shipment')
+
+    if (paramVehicle) {
+      const match = vehicles.find(
+        (v) => v.id === paramVehicle || v.registrationNumber === paramVehicle
+      )
+      if (match) {
+        setSelectedVehicleId(match.id)
+        setSelectedShipment(null)
+        setSidebarMode('detail')
+        setFitMode('selected')
+        setFitTrigger((n) => n + 1)
+        return
+      }
+    }
+
+    if (paramShipment) {
+      const owner = vehicles.find((v) =>
+        v.shipments.some((s) => s.shipmentId === paramShipment)
+      )
+      if (owner) {
+        const shp = owner.shipments.find((s) => s.shipmentId === paramShipment) ?? null
+        setSelectedVehicleId(owner.id)
+        setSelectedShipment(shp)
+        setSidebarMode('detail')
+        setFitMode('selected')
+        setFitTrigger((n) => n + 1)
+      }
     }
   }, [searchParams, vehicles])
 
@@ -122,6 +126,7 @@ export function LiveOperationsMapPage() {
     setMobileView('panel')
     const nextParams = new URLSearchParams(searchParams)
     nextParams.set('vehicle', id)
+    nextParams.delete('shipment')
     setSearchParams(nextParams, { replace: true })
   }
 
@@ -133,6 +138,7 @@ export function LiveOperationsMapPage() {
     setFitTrigger((n) => n + 1)
     const nextParams = new URLSearchParams(searchParams)
     nextParams.delete('vehicle')
+    nextParams.delete('shipment')
     setSearchParams(nextParams, { replace: true })
   }
 
@@ -141,7 +147,8 @@ export function LiveOperationsMapPage() {
     setFitTrigger((n) => n + 1)
   }
 
-  const handleFocusRoute = () => {
+  const handleLocateSelected = () => {
+    if (!selectedVehicleId) return
     setFitMode('selected')
     setFitTrigger((n) => n + 1)
   }
@@ -150,26 +157,29 @@ export function LiveOperationsMapPage() {
 
   return (
     <div className="flex h-[calc(100vh-56px)] min-h-[620px] w-full flex-col overflow-hidden bg-canvas">
-      {/* Top Header */}
+      {/* Operational Header */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-line bg-surface px-4 py-2.5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1 className="text-[16px] font-semibold tracking-[-0.02em] text-ink">
             Live Operations
           </h1>
 
-          <div className="inline-flex items-center gap-1.5 rounded-sm border border-status-warning-border bg-status-warning-bg px-2 py-0.5 text-[10.5px] font-semibold tracking-[0.03em] text-status-warning">
-            <Radio className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span>{DEMO_TRACKING_LABEL}</span>
-          </div>
-
-          <div className="hidden items-center gap-2 text-xs text-ink-secondary xl:flex">
-            <span className="tabular-nums font-medium text-ink">
+          <div className="hidden items-center gap-2 text-xs text-ink-secondary sm:flex">
+            <span className="font-medium text-ink tabular-nums">
               {filteredVehicles.length} / {summary.total} vehicles
             </span>
             <span aria-hidden="true">·</span>
-            <Badge variant={runState === 'running' ? 'success' : 'warning'} dot>
-              {runState === 'running' ? `Running ${speed}x` : 'Paused'}
-            </Badge>
+            <span className="tabular-nums text-status-success font-medium">
+              {activeCount} active
+            </span>
+            {summary.delayed > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums text-status-danger font-medium">
+                  {summary.delayed} delayed
+                </span>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1 tabular-nums">
               <Clock className="h-3 w-3 text-ink-tertiary" aria-hidden="true" />
@@ -183,7 +193,7 @@ export function LiveOperationsMapPage() {
             value={search}
             onChange={setSearch}
             placeholder="Reg, driver, shipment ID…"
-            ariaLabel="Search simulated fleet"
+            ariaLabel="Search fleet vehicles and shipments"
             collapsedWidthClass="w-48 sm:w-56"
             expandedWidthClass="w-64 sm:w-72"
           />
@@ -216,7 +226,7 @@ export function LiveOperationsMapPage() {
         </div>
       </div>
 
-      {/* Main Three-Part Workspace: Map (~68-70% left) + Floating Controls + Right Fleet/Details Sidebar */}
+      {/* Main Three-Part Workspace */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* A. Geographic Map Area */}
         <div
@@ -242,68 +252,15 @@ export function LiveOperationsMapPage() {
             fitMode={fitMode}
           />
 
-          {/* Floating Simulation Control Panel (on the map) */}
+          {/* Compact Operational Map Controls only (no simulation playback/speed bar) */}
           <div
             role="region"
-            aria-label="Simulation controls"
-            className="absolute left-3 top-3 z-[400] flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface/95 p-1.5 shadow-popover backdrop-blur"
+            aria-label="Map controls"
+            className="absolute left-3 top-3 z-[400] flex items-center gap-1.5 rounded-md border border-line bg-surface/95 p-1 shadow-popover backdrop-blur"
           >
-            {runState === 'running' ? (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={pauseSimulation}
-                aria-label="Pause simulation"
-              >
-                <Pause className="h-3.5 w-3.5" />
-                Pause
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                size="sm"
-                onClick={runState === 'paused' ? resumeSimulation : startSimulation}
-                aria-label={runState === 'paused' ? 'Resume simulation' : 'Start simulation'}
-              >
-                <Play className="h-3.5 w-3.5" />
-                {runState === 'paused' ? 'Resume' : 'Start'}
-              </Button>
-            )}
-
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              onClick={() => {
-                resetSimulation()
-                setSelectedShipment(null)
-              }}
-              aria-label="Reset simulation"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
-            </Button>
-
-            <div className="mx-0.5 h-5 w-px bg-line" aria-hidden="true" />
-
-            <TapPillGlide
-              ariaLabel="Simulation speed"
-              layoutId="floating-sim-speed-pill"
-              value={String(speed) as '1' | '2' | '4'}
-              onChange={(val) => setSpeed(Number(val) as SimulationSpeed)}
-              options={[
-                { value: '1', label: '1x' },
-                { value: '2', label: '2x' },
-                { value: '4', label: '4x' },
-              ]}
-            />
-
-            <div className="mx-0.5 h-5 w-px bg-line" aria-hidden="true" />
-
-            <Button
-              type="button"
-              variant="secondary"
               size="sm"
               onClick={handleFitFleet}
               title="Fit all visible vehicles in view"
@@ -311,15 +268,29 @@ export function LiveOperationsMapPage() {
               <Crosshair className="h-3.5 w-3.5" />
               Fit Fleet
             </Button>
+            {selectedVehicle && (
+              <>
+                <div className="h-4 w-px bg-line" aria-hidden="true" />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLocateSelected}
+                  title={`Locate ${selectedVehicle.registrationNumber}`}
+                >
+                  <LocateFixed className="h-3.5 w-3.5 text-accent-rail" />
+                  Locate Vehicle
+                </Button>
+              </>
+            )}
           </div>
 
-          {/* Floating Selected Vehicle Quick Deselect Pill */}
+          {/* Selected Vehicle Quick Deselect Pill */}
           {selectedVehicle && (
             <div className="absolute right-3 top-3 z-[400] hidden items-center gap-2 rounded-md border border-line bg-surface/95 px-2.5 py-1.5 text-xs shadow-popover backdrop-blur sm:flex">
               <span className="font-mono font-semibold text-ink">
                 {selectedVehicle.registrationNumber}
               </span>
-              <span className="text-ink-tertiary">selected</span>
               <button
                 type="button"
                 onClick={handleDeselectAll}
@@ -366,7 +337,7 @@ export function LiveOperationsMapPage() {
           aria-label={
             sidebarMode === 'detail' && selectedVehicle
               ? 'Selected vehicle details'
-              : 'Demo fleet sidebar'
+              : 'Fleet roster'
           }
           className={cn(
             'flex w-full shrink-0 flex-col border-l border-line bg-surface lg:w-[356px] xl:w-[388px]',
@@ -386,7 +357,7 @@ export function LiveOperationsMapPage() {
                 vehicle={selectedVehicle}
                 onBackToList={() => setSidebarMode('list')}
                 onDeselect={handleDeselectAll}
-                onFocusRoute={handleFocusRoute}
+                onFocusRoute={handleLocateSelected}
                 onSelectShipment={setSelectedShipment}
               />
             )
@@ -397,9 +368,9 @@ export function LiveOperationsMapPage() {
                   <span className="text-[13px] font-semibold text-ink">
                     Fleet Roster ({filteredVehicles.length})
                   </span>
-                  <Badge variant={runState === 'running' ? 'success' : 'warning'} dot>
-                    {runState === 'running' ? `Sim ${speed}x` : 'Paused'}
-                  </Badge>
+                  <span className="text-[11px] text-ink-tertiary tabular-nums">
+                    Auto-updating
+                  </span>
                 </div>
 
                 {/* Working Fleet Filters (derived counts only) */}

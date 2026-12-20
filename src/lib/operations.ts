@@ -30,9 +30,10 @@ export function computeShipmentCounts(shipments: Shipment[]): ShipmentCounts {
   }
 
   for (const s of shipments) {
-    if (s.status === 'pending') counts.pending += 1
+    if (s.status === 'registered' || s.status === 'pending') counts.pending += 1
     else if (s.status === 'assigned') counts.assigned += 1
-    else if (s.status === 'in_transit') counts.inTransit += 1
+    else if (s.status === 'dispatched' || s.status === 'in_transit' || s.status === 'at_delivery')
+      counts.inTransit += 1
     else if (s.status === 'delivered') counts.delivered += 1
     else if (s.status === 'delayed') counts.delayed += 1
   }
@@ -178,7 +179,7 @@ export function buildOperationalAlerts(params: {
 
   // 1. Shipment alerts
   for (const shipment of shipments) {
-    if (shipment.status === 'delivered') continue
+    if (shipment.status === 'delivered' || shipment.status === 'cancelled') continue
 
     const dueMs = new Date(shipment.expectedDelivery).getTime()
     const hoursRemaining = (dueMs - nowMs) / (1000 * 60 * 60)

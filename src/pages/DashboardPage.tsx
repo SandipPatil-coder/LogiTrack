@@ -101,11 +101,11 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-4">
-      {/* Transparent sample & simulation disclosure */}
+      {/* Subtle workspace data notice */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface-subtle/80 px-3.5 py-2 text-xs text-ink-secondary">
         <div className="flex items-center gap-2">
           <Info className="h-3.5 w-3.5 shrink-0 text-accent-rail" aria-hidden="true" />
-          <span>{SAMPLE_DATA_NOTICE} Map positions are simulated demonstration routes.</span>
+          <span>{SAMPLE_DATA_NOTICE}</span>
         </div>
         <span className="font-mono text-[11px] text-ink-tertiary tabular-nums">
           Ref: {formatShortDate(referenceDate.toISOString())}
@@ -119,7 +119,7 @@ export function DashboardPage() {
             Operations Command Center
           </h1>
           <p className="mt-0.5 text-[13px] text-ink-secondary">
-            Unified shipment control, simulated fleet visibility, compliance exceptions, and trip profitability.
+            Unified shipment control, fleet visibility, compliance exceptions, and trip profitability.
           </p>
         </div>
 

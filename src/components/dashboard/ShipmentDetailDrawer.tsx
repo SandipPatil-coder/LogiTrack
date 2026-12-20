@@ -1,6 +1,7 @@
 import * as React from 'react'
+import { Link } from 'react-router-dom'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { AlertTriangle, Calendar, MapPin, Package, Truck, User, X } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Calendar, MapPin, Package, Truck, User, X } from 'lucide-react'
 import { HoldToConfirm, ProgressButton, useToast } from '@/components/motion'
 import { ShipmentStatusBadge } from '@/components/shared/StatusBadges'
 import { formatCurrency, formatShortDateTime } from '@/lib/utils'
@@ -227,7 +228,7 @@ export function ShipmentDetailDrawer({
             </section>
 
             <p className="text-[11px] leading-4 text-ink-tertiary">
-              Note: Status updates are recorded manually in preview mode. No live GPS tracking source is connected.
+              Note: Status updates are recorded in the workspace timeline. Location verification requires an active GPS device integration.
             </p>
           </div>
 
@@ -253,6 +254,14 @@ export function ShipmentDetailDrawer({
             </div>
 
             <div className="flex items-center gap-2">
+              <Link
+                to={`/shipments/${encodeURIComponent(shipment.id)}`}
+                onClick={() => onOpenChange(false)}
+                className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink shadow-sm hover:bg-surface-subtle"
+              >
+                Full details
+                <ArrowRight className="h-3 w-3 text-ink-tertiary" />
+              </Link>
               {shipment.status === 'assigned' && (
                 <ProgressButton
                   variant="secondary"

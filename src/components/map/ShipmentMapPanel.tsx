@@ -67,8 +67,11 @@ export function ShipmentMapPanel({
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5 scrollbar-thin">
-        <div className="rounded-md border border-status-warning-border bg-status-warning-bg px-2.5 py-1.5 text-[11px] font-medium text-status-warning">
-          Simulated shipment tracking record — demonstration data only.
+        <div className="flex items-center justify-between gap-2 rounded-md border border-line bg-canvas/60 px-2.5 py-1.5 text-[11px] text-ink-secondary">
+          <span>Estimated corridor position (unverified)</span>
+          <span className="tabular-nums text-ink-tertiary">
+            {formatFreshnessLabel(vehicle.lastUpdatedIso)}
+          </span>
         </div>
 
         <dl className="divide-y divide-line-subtle rounded-md border border-line bg-canvas/50 text-[12.5px]">
@@ -126,8 +129,8 @@ export function ShipmentMapPanel({
 
       <div className="flex items-center gap-2 border-t border-line bg-canvas/60 px-4 py-3">
         <Button asChild size="sm" className="w-full">
-          <Link to={`/shipments?search=${encodeURIComponent(shipment.shipmentId)}`}>
-            Open Shipments Register
+          <Link to={`/shipments/${encodeURIComponent(shipment.shipmentId)}`}>
+            Open Shipment Details
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </Button>

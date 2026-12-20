@@ -10,11 +10,15 @@ const SHIPMENT_STATUS_META: Record<
   ShipmentStatus,
   { label: string; variant: 'neutral' | 'success' | 'warning' | 'danger' | 'info' }
 > = {
-  pending: { label: 'Pending', variant: 'neutral' },
+  registered: { label: 'Registered', variant: 'neutral' },
+  pending: { label: 'Pending Allocation', variant: 'neutral' },
   assigned: { label: 'Assigned', variant: 'info' },
+  dispatched: { label: 'Dispatched', variant: 'info' },
   in_transit: { label: 'In Transit', variant: 'warning' },
+  at_delivery: { label: 'At Delivery', variant: 'warning' },
   delivered: { label: 'Delivered', variant: 'success' },
   delayed: { label: 'Delayed', variant: 'danger' },
+  cancelled: { label: 'Cancelled', variant: 'neutral' },
 }
 
 export function ShipmentStatusBadge({ status }: { status: ShipmentStatus }) {

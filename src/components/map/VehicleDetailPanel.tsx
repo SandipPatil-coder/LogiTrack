@@ -84,10 +84,16 @@ export function VehicleDetailPanel({
 
       {/* Scrollable body */}
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5 scrollbar-thin">
-        {/* Source notice */}
-        <div className="flex items-center justify-between gap-2 rounded-md border border-status-warning-border bg-status-warning-bg px-2.5 py-1.5 text-[11px] font-medium text-status-warning">
-          <span>Simulated Demo Position</span>
-          <span className="tabular-nums text-ink-secondary">
+        {/* Source metadata (honest without noisy banners — never claims GPS verification) */}
+        <div className="flex items-center justify-between gap-2 rounded-md border border-line bg-canvas/60 px-2.5 py-1.5 text-[11px] text-ink-secondary">
+          <span>
+            {vehicle.dataSource === 'gps'
+              ? 'Position source: GPS device'
+              : vehicle.dataSource === 'manual'
+                ? 'Position source: Manual check-in'
+                : 'Estimated corridor position (unverified)'}
+          </span>
+          <span className="tabular-nums text-ink-tertiary">
             {formatFreshnessLabel(vehicle.lastUpdatedIso)}
           </span>
         </div>
@@ -165,7 +171,7 @@ export function VehicleDetailPanel({
             <div className="flex items-center justify-between gap-2">
               <dt className="flex items-center gap-1.5 text-ink-secondary">
                 <Phone className="h-3.5 w-3.5 text-ink-tertiary" />
-                Demo Contact
+                Contact
               </dt>
               <dd className="font-mono text-xs text-ink-secondary">{vehicle.driverPhone}</dd>
             </div>
@@ -186,11 +192,11 @@ export function VehicleDetailPanel({
                 </dd>
               </div>
             )}
-            <div className="flex items-center justify-between gap-2">
-              <dt className="flex items-center gap-1.5 text-ink-secondary">
-                <Clock className="h-3.5 w-3.5 text-ink-tertiary" />
-                Estimated Arrival (Sim)
-              </dt>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="flex items-center gap-1.5 text-ink-secondary">
+                    <Clock className="h-3.5 w-3.5 text-ink-tertiary" />
+                    Estimated Arrival
+                  </dt>
               <dd className="text-xs font-medium text-ink tabular-nums">
                 {vehicle.estimatedArrivalIso
                   ? formatShortDateTime(vehicle.estimatedArrivalIso)
@@ -268,7 +274,7 @@ export function VehicleDetailPanel({
         </Button>
         {primaryShipment ? (
           <Button asChild size="sm">
-            <Link to={`/shipments?search=${encodeURIComponent(primaryShipment.shipmentId)}`}>
+            <Link to={`/shipments/${encodeURIComponent(primaryShipment.shipmentId)}`}>
               <Package className="h-3.5 w-3.5" />
               View Shipment
             </Link>
